@@ -1,11 +1,10 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.utils import timezone
-from django.utils.http import url_has_allowed_host_and_scheme
 
 from projetos.models import Projeto
+from usuarios.permissions import usuario_gestor
 from . import models
 from .forms import TarefaForm
 
@@ -38,6 +37,7 @@ def tarefa_lista_view(request):
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def tarefa_nova_view(request):
     initial = {}
     projeto = request.GET.get('projeto')
@@ -57,6 +57,7 @@ def tarefa_nova_view(request):
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def tarefa_editar_view(request, pk):
     tarefa = get_object_or_404(models.Tarefa, pk=pk)
 
@@ -73,24 +74,10 @@ def tarefa_editar_view(request, pk):
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def tarefa_excluir_view(request, pk):
     tarefa = get_object_or_404(models.Tarefa, pk=pk)
     projeto_id = tarefa.projeto_id
-    candidatos = (
-        request.GET.get('next'),
-        request.META.get('HTTP_REFERER'),
-    )
-    cancel_url = next(
-        (
-            url for url in candidatos
-            if url and url_has_allowed_host_and_scheme(
-                url,
-                allowed_hosts={request.get_host()},
-                require_https=request.is_secure(),
-            )
-        ),
-        reverse('projetos:projeto_detalhe', args=[projeto_id]),
-    )
 
     if request.method == 'POST':
         tarefa.delete()
@@ -100,5 +87,5 @@ def tarefa_excluir_view(request, pk):
     return render(
         request,
         'tarefas/tarefa_confirm_delete.html',
-        {'object': tarefa, 'cancel_url': cancel_url},
+        {'object': tarefa},
     )

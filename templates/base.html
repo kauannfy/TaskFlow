@@ -65,20 +65,22 @@
                         {% endif %}
                     </li>
 
-                    {% url 'projetos:projeto_lista' as project_list_url %}
-                    <li>
-                        {% if project_list_url %}
-                            <a class="navigation-link{% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %} is-active{% endif %}" href="{{ project_list_url }}" {% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %}aria-current="page"{% endif %}>
-                                <span class="navigation-icon" aria-hidden="true">▦</span>
-                                <span>Projetos</span>
-                            </a>
-                        {% else %}
-                            <span class="navigation-link is-unavailable" aria-disabled="true" title="Rota ainda não configurada">
-                                <span class="navigation-icon" aria-hidden="true">▦</span>
-                                <span>Projetos</span>
-                            </span>
-                        {% endif %}
-                    </li>
+                    {% if eh_gestor %}
+                        {% url 'projetos:projeto_lista' as project_list_url %}
+                        <li>
+                            {% if project_list_url %}
+                                <a class="navigation-link{% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %} is-active{% endif %}" href="{{ project_list_url }}" {% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %}aria-current="page"{% endif %}>
+                                    <span class="navigation-icon" aria-hidden="true">▦</span>
+                                    <span>Projetos</span>
+                                </a>
+                            {% else %}
+                                <span class="navigation-link is-unavailable" aria-disabled="true" title="Rota ainda não configurada">
+                                    <span class="navigation-icon" aria-hidden="true">▦</span>
+                                    <span>Projetos</span>
+                                </span>
+                            {% endif %}
+                        </li>
+                    {% endif %}
 
                     {% url 'tarefas:tarefa_lista' as task_list_url %}
                     <li>

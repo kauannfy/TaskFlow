@@ -9,7 +9,9 @@
             <h2 id="tasks-title">Suas tarefas</h2>
             <p>Consulte as atividades e acompanhe seu andamento.</p>
         </div>
-        <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
+        {% if eh_gestor %}
+            <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
+        {% endif %}
     </section>
 
     <form class="dashboard-panel task-filters" method="get" aria-label="Filtrar tarefas">
@@ -56,7 +58,11 @@
                     <div class="task-card-heading">
                         <div class="dashboard-task-main">
                             <h2>{{ tarefa.titulo }}</h2>
-                            <a class="dashboard-task-project" href="{% url 'projetos:projeto_detalhe' tarefa.projeto_id %}">{{ tarefa.projeto.nome }}</a>
+                            {% if eh_gestor %}
+                                <a class="dashboard-task-project" href="{% url 'projetos:projeto_detalhe' tarefa.projeto_id %}">{{ tarefa.projeto.nome }}</a>
+                            {% else %}
+                                <span class="dashboard-task-project">{{ tarefa.projeto.nome }}</span>
+                            {% endif %}
                         </div>
                         <span class="dashboard-badge status-{{ tarefa.status }}">{{ tarefa.get_status_display }}</span>
                     </div>
@@ -87,10 +93,12 @@
 
                     <div class="task-card-footer">
                         <span class="project-created">Atualizada em {{ tarefa.atualizado_em|date:"d/m/Y" }}</span>
-                        <div class="task-card-actions">
-                            <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">Editar tarefa</a>
-                            <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}?next={{ request.get_full_path|urlencode }}">Excluir tarefa</a>
-                        </div>
+                        {% if eh_gestor %}
+                            <div class="task-card-actions">
+                                <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">Editar tarefa</a>
+                                <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}">Excluir tarefa</a>
+                            </div>
+                        {% endif %}
                     </div>
                 </article>
             {% endfor %}
@@ -100,10 +108,14 @@
             <h2 id="empty-tasks-title">{% if f_projeto or f_status or f_prioridade %}Nenhuma tarefa encontrada{% else %}Nenhuma tarefa cadastrada{% endif %}</h2>
             {% if projetos %}
                 <p>{% if f_projeto or f_status or f_prioridade %}Ajuste os filtros ou cadastre uma nova tarefa.{% else %}Cadastre uma tarefa para começar a acompanhar suas atividades.{% endif %}</p>
-                <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
+                {% if eh_gestor %}
+                    <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
+                {% endif %}
             {% else %}
                 <p>Cadastre um projeto antes de adicionar tarefas.</p>
-                <a class="dashboard-button dashboard-button-primary" href="{% url 'projetos:projeto_novo' %}">Cadastrar projeto</a>
+                {% if eh_gestor %}
+                    <a class="dashboard-button dashboard-button-primary" href="{% url 'projetos:projeto_novo' %}">Cadastrar projeto</a>
+                {% endif %}
             {% endif %}
         </section>
     {% endif %}

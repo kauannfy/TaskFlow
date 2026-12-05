@@ -1,14 +1,16 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 
 from tarefas.models import Tarefa
+from usuarios.permissions import usuario_gestor
 from . import forms
 from . import models
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def listar_projetos(request):
     projetos = models.Projeto.objects.all()
     status = request.GET.get('status', '')
@@ -22,6 +24,7 @@ def listar_projetos(request):
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def detalhar_projeto(request, pk):
     projeto = get_object_or_404(models.Projeto, pk=pk)
     tarefas = projeto.tarefas.select_related('responsavel')
@@ -36,6 +39,7 @@ def detalhar_projeto(request, pk):
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def cadastrar_projeto(request):
     if request.method == 'POST':
         form = forms.ProjetoForm(request.POST)
@@ -49,6 +53,7 @@ def cadastrar_projeto(request):
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def editar_projeto(request, pk):
     projeto = get_object_or_404(models.Projeto, pk=pk)
     if request.method == 'POST':
@@ -63,6 +68,7 @@ def editar_projeto(request, pk):
 
 
 @login_required
+@user_passes_test(usuario_gestor)
 def excluir_projeto(request, pk):
     projeto = get_object_or_404(models.Projeto, pk=pk)
     if request.method == 'POST':
