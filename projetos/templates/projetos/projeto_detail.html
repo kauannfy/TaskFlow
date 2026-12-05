@@ -1,4 +1,4 @@
-{% extends "core/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}{{ object.nome }} | TaskFlow{% endblock %}
 {% block page_title %}Detalhes do projeto{% endblock %}
@@ -10,8 +10,8 @@
             <p>Acompanhe as informações e tarefas deste projeto.</p>
         </div>
         <div class="detail-actions">
-            <a class="dashboard-button dashboard-button-secondary" href="{% url 'core:projeto_lista' %}">Voltar aos projetos</a>
-            <a class="dashboard-button dashboard-button-primary" href="{% url 'core:tarefa_nova' %}?projeto={{ object.pk }}">Nova tarefa</a>
+            <a class="dashboard-button dashboard-button-secondary" href="{% url 'projetos:projeto_lista' %}">Voltar aos projetos</a>
+            <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}?projeto={{ object.pk }}">Nova tarefa</a>
         </div>
     </section>
 
@@ -47,8 +47,8 @@
         </dl>
 
         <div class="project-detail-actions">
-            <a class="dashboard-button dashboard-button-secondary" href="{% url 'core:projeto_editar' object.pk %}">Editar projeto</a>
-            <a class="dashboard-button dashboard-button-danger" href="{% url 'core:projeto_excluir' object.pk %}">Excluir projeto</a>
+            <a class="dashboard-button dashboard-button-secondary" href="{% url 'projetos:projeto_editar' object.pk %}">Editar projeto</a>
+            <a class="dashboard-button dashboard-button-danger" href="{% url 'projetos:projeto_excluir' object.pk %}">Excluir projeto</a>
         </div>
     </section>
 
@@ -78,8 +78,8 @@
                                         {% endif %}
                                         <p>{{ tarefa.nome_responsavel }}</p>
                                         <div class="project-task-actions">
-                                            <a class="dashboard-text-link" href="{% url 'core:tarefa_editar' tarefa.pk %}">Editar</a>
-                                            <a class="dashboard-text-link dashboard-danger-link" href="{% url 'core:tarefa_excluir' tarefa.pk %}?next={% url 'core:projeto_detalhe' object.pk %}">Excluir</a>
+                                            <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">Editar</a>
+                                            <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}?next={% url 'projetos:projeto_detalhe' object.pk %}">Excluir</a>
                                         </div>
                                     </li>
                                 {% endfor %}
@@ -94,7 +94,7 @@
             <div class="dashboard-panel project-empty">
                 <h3>Este projeto ainda não possui tarefas</h3>
                 <p>Cadastre uma tarefa para acompanhar as atividades deste projeto.</p>
-                <a class="dashboard-button dashboard-button-primary" href="{% url 'core:tarefa_nova' %}?projeto={{ object.pk }}">Cadastrar tarefa</a>
+                <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}?projeto={{ object.pk }}">Cadastrar tarefa</a>
             </div>
         {% endif %}
     </section>
