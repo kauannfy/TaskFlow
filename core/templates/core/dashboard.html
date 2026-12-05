@@ -20,16 +20,10 @@
     <section class="dashboard-stats" aria-label="Resumo de projetos e tarefas">
         {% if eh_gestor %}
             <a class="dashboard-stat dashboard-stat-link" href="{% url 'projetos:projeto_lista' %}">
-        {% else %}
-            <div class="dashboard-stat">
-        {% endif %}
-            <span class="dashboard-stat-label">Projetos</span>
-            <strong class="dashboard-stat-value">{{ total_projetos }}</strong>
-            <span class="dashboard-stat-note">cadastrados</span>
-        {% if eh_gestor %}
+                <span class="dashboard-stat-label">Projetos</span>
+                <strong class="dashboard-stat-value">{{ total_projetos }}</strong>
+                <span class="dashboard-stat-note">cadastrados</span>
             </a>
-        {% else %}
-            </div>
         {% endif %}
         <a class="dashboard-stat dashboard-stat-link" href="{% url 'tarefas:tarefa_lista' %}">
             <span class="dashboard-stat-label">Tarefas</span>
@@ -54,34 +48,30 @@
     </section>
 
     <div class="dashboard-sections">
-        <section class="dashboard-panel" aria-labelledby="projects-heading">
-            <div class="dashboard-panel-heading">
-                <div>
-                    <h2 id="projects-heading">Projetos recentes</h2>
-                    <p>Resumo dos projetos cadastrados mais recentemente.</p>
-                </div>
-                {% if eh_gestor %}
+        {% if eh_gestor %}
+            <section class="dashboard-panel" aria-labelledby="projects-heading">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2 id="projects-heading">Projetos recentes</h2>
+                        <p>Resumo dos projetos cadastrados mais recentemente.</p>
+                    </div>
                     <a class="dashboard-text-link" href="{% url 'projetos:projeto_lista' %}">Ver projetos</a>
-                {% endif %}
-            </div>
+                </div>
 
-            {% if projetos_recentes %}
-                <ul class="dashboard-project-list">
-                    {% for projeto in projetos_recentes %}
-                        <li class="dashboard-project-item">
-                            {% if eh_gestor %}
+                {% if projetos_recentes %}
+                    <ul class="dashboard-project-list">
+                        {% for projeto in projetos_recentes %}
+                            <li class="dashboard-project-item">
                                 <a class="dashboard-item-title" href="{% url 'projetos:projeto_detalhe' projeto.pk %}">{{ projeto.nome }}</a>
-                            {% else %}
-                                <span class="dashboard-item-title">{{ projeto.nome }}</span>
-                            {% endif %}
-                            <span class="dashboard-badge status-{{ projeto.status }}">{{ projeto.get_status_display }}</span>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="dashboard-empty">Ainda não há projetos cadastrados.</p>
-            {% endif %}
-        </section>
+                                <span class="dashboard-badge status-{{ projeto.status }}">{{ projeto.get_status_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="dashboard-empty">Ainda não há projetos cadastrados.</p>
+                {% endif %}
+            </section>
+        {% endif %}
 
         <section class="dashboard-panel" aria-labelledby="open-tasks-heading">
             <div class="dashboard-panel-heading">

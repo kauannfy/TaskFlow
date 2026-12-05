@@ -65,6 +65,37 @@ class DashboardTests(TestCase):
         self.assertContains(response, 'Não há tarefas pendentes ou em andamento.')
         self.assertContains(response, 'Ainda não há atualizações de tarefas.')
 
+    def test_usuario_comum_ve_somente_suas_tarefas_no_dashboard(self):
+        usuario = get_user_model().objects.create_user(username='dashboard-comum')
+        outro_usuario = get_user_model().objects.create_user(username='dashboard-outro')
+        projeto_proprio = Projeto.objects.create(nome='Projeto próprio')
+        projeto_alheio = Projeto.objects.create(nome='Projeto alheio')
+        tarefa_propria = Tarefa.objects.create(
+            projeto=projeto_proprio,
+            titulo='Tarefa própria no dashboard',
+            responsavel=usuario,
+            status=Tarefa.Status.EM_ANDAMENTO,
+        )
+        tarefa_alheia = Tarefa.objects.create(
+            projeto=projeto_alheio,
+            titulo='Tarefa alheia no dashboard',
+            responsavel=outro_usuario,
+        )
+        self.client.force_login(usuario)
+
+        response = self.client.get(reverse('core:dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_tarefas'], 1)
+        self.assertEqual(response.context['tarefas_em_andamento'], 1)
+        self.assertEqual(list(response.context['tarefas_recentes']), [tarefa_propria])
+        self.assertEqual(list(response.context['tarefas_em_aberto']), [tarefa_propria])
+        self.assertNotIn('total_projetos', response.context)
+        self.assertNotIn('projetos_recentes', response.context)
+        self.assertContains(response, tarefa_propria.titulo)
+        self.assertNotContains(response, tarefa_alheia.titulo)
+        self.assertNotContains(response, 'Projetos recentes')
+
 
 class AuthenticationWorkflowTests(TestCase):
     def test_visitante_e_redirecionado_ao_login(self):
@@ -128,6 +159,7 @@ class GestorAccessTests(TestCase):
         self.tarefa = Tarefa.objects.create(
             projeto=self.projeto,
             titulo='Tarefa de acesso',
+            responsavel=self.usuario_comum,
         )
         self.urls_protegidas = [
             reverse('projetos:projeto_lista'),
