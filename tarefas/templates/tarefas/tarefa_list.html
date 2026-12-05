@@ -140,16 +140,14 @@
                 {% if eh_gestor %}
                     <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
                 {% endif %}
-            {% elif projetos %}
+            {% elif eh_gestor and projetos %}
                 <p>Cadastre uma tarefa para começar a acompanhar suas atividades.</p>
-                {% if eh_gestor %}
-                    <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
-                {% endif %}
-            {% else %}
+                <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
+            {% elif eh_gestor %}
                 <p>Cadastre um projeto antes de adicionar tarefas.</p>
-                {% if eh_gestor %}
-                    <a class="dashboard-button dashboard-button-primary" href="{% url 'projetos:projeto_novo' %}">Cadastrar projeto</a>
-                {% endif %}
+                <a class="dashboard-button dashboard-button-primary" href="{% url 'projetos:projeto_novo' %}">Cadastrar projeto</a>
+            {% else %}
+                <p>Você ainda não tem tarefas atribuídas.</p>
             {% endif %}
         </section>
     {% endif %}
