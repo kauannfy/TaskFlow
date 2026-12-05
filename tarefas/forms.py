@@ -1,10 +1,11 @@
 from django import forms
 
-from core.forms import EstiloMixin
 from .models import Tarefa
 
 
-class TarefaForm(EstiloMixin, forms.ModelForm):
+class TarefaForm(forms.ModelForm):
+    required_css_class = 'required-field'
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['projeto'].empty_label = 'Selecione um projeto'
@@ -15,6 +16,14 @@ class TarefaForm(EstiloMixin, forms.ModelForm):
         model = Tarefa
         fields = ['projeto', 'titulo', 'descricao', 'responsavel', 'prioridade', 'status', 'prazo']
         widgets = {
-            'descricao': forms.Textarea(attrs={'rows': 4}),
-            'prazo': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'projeto': forms.Select(attrs={'class': 'campo'}),
+            'titulo': forms.TextInput(attrs={'class': 'campo'}),
+            'descricao': forms.Textarea(attrs={'class': 'campo', 'rows': 4}),
+            'responsavel': forms.Select(attrs={'class': 'campo'}),
+            'prioridade': forms.Select(attrs={'class': 'campo'}),
+            'status': forms.Select(attrs={'class': 'campo'}),
+            'prazo': forms.DateInput(
+                attrs={'class': 'campo', 'type': 'date'},
+                format='%Y-%m-%d',
+            ),
         }
