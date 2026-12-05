@@ -5,8 +5,8 @@ from . import views
 app_name = 'tarefas'
 
 urlpatterns = [
-    path('tarefas/', views.TarefaListView.as_view(), name='tarefa_lista'),
-    path('tarefas/nova/', views.TarefaCreateView.as_view(), name='tarefa_nova'),
-    path('tarefas/<int:pk>/editar/', views.TarefaUpdateView.as_view(), name='tarefa_editar'),
-    path('tarefas/<int:pk>/excluir/', views.TarefaDeleteView.as_view(), name='tarefa_excluir'),
+    path('tarefas/', views.tarefa_lista_view, name='tarefa_lista'),
+    path('tarefas/nova/', views.tarefa_nova_view, name='tarefa_nova'),
+    path('tarefas/<int:pk>/editar/', views.tarefa_editar_view, name='tarefa_editar'),
+    path('tarefas/<int:pk>/excluir/', views.tarefa_excluir_view, name='tarefa_excluir'),
 ]
