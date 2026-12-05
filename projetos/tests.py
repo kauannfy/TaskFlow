@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -7,6 +8,8 @@ from tarefas.models import Tarefa
 
 class ProjetoWorkflowTests(TestCase):
     def setUp(self):
+        user = get_user_model().objects.create_user(username='projeto-user')
+        self.client.force_login(user)
         self.projeto = Projeto.objects.create(
             nome='Projeto de teste',
             descricao='Descrição do projeto',

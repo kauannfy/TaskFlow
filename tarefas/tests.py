@@ -12,6 +12,8 @@ from tarefas.models import Tarefa
 
 class TarefaWorkflowTests(TestCase):
     def setUp(self):
+        user = get_user_model().objects.create_user(username='tarefa-user')
+        self.client.force_login(user)
         self.projeto = Projeto.objects.create(nome='Projeto de tarefas')
         self.outro_projeto = Projeto.objects.create(nome='Outro projeto')
         self.tarefa = Tarefa.objects.create(

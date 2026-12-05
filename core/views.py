@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.shortcuts import render
 
@@ -5,6 +6,7 @@ from projetos.models import Projeto
 from tarefas.models import Tarefa
 
 
+@login_required
 def dashboard_view(request):
     context = {
         'total_projetos': Projeto.objects.count(),

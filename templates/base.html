@@ -21,8 +21,9 @@
 
     <div class="app-shell">
 
-        <!-- Menu lateral -->
-        <aside class="sidebar" id="primary-navigation">
+        {% if user.is_authenticated %}
+            <!-- Menu lateral -->
+            <aside class="sidebar" id="primary-navigation">
 
             <a class="brand" href="{% url 'core:dashboard' %}" aria-label="TaskFlow, ir para o Dashboard"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
                 <span class="brand-mark" aria-hidden="true">
@@ -101,35 +102,50 @@
                 <span>Organize seus projetos e tarefas.</span>
             </footer>
 
-        </aside>
+            </aside>
 
-        <!-- Fundo para fechar o menu no celular -->
-        <button
-            class="sidebar-backdrop"
-            type="button"
-            aria-label="Fechar menu"
-            hidden
-        ></button>
+            <!-- Fundo para fechar o menu no celular -->
+            <button
+                class="sidebar-backdrop"
+                type="button"
+                aria-label="Fechar menu"
+                hidden
+            ></button>
+        {% endif %}
 
         <!-- Área principal -->
         <div class="main-panel">
 
             <header class="topbar">
-                <button
-                    class="menu-toggle"
-                    type="button"
-                    aria-controls="primary-navigation"
-                    aria-expanded="false"
-                    aria-label="Abrir menu"
-                >
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
+                {% if user.is_authenticated %}
+                    <button
+                        class="menu-toggle"
+                        type="button"
+                        aria-controls="primary-navigation"
+                        aria-expanded="false"
+                        aria-label="Abrir menu"
+                    >
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                {% endif %}
 
                 <h1 class="page-heading">
                     {% block page_title %}Visão geral{% endblock %}
                 </h1>
+
+                {% if user.is_authenticated %}
+                    <div class="dashboard-actions">
+                        <span>Olá, {{ user.username }}</span>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="dashboard-button dashboard-button-secondary" type="submit">Sair</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <a class="dashboard-button dashboard-button-secondary" href="{% url 'login' %}">Entrar</a>
+                {% endif %}
             </header>
 
             <main class="content" id="main-content">
