@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
@@ -8,7 +9,9 @@ from tarefas.models import Tarefa
 
 class ProjetoWorkflowTests(TestCase):
     def setUp(self):
+        gestores, _ = Group.objects.get_or_create(name='Gestores')
         user = get_user_model().objects.create_user(username='projeto-user')
+        user.groups.add(gestores)
         self.client.force_login(user)
         self.projeto = Projeto.objects.create(
             nome='Projeto de teste',

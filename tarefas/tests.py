@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone as datetime_timezone
 
 from django.contrib.auth import get_user_model
-from django.template.defaultfilters import urlencode
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.utils import timezone
 from django.urls import reverse
@@ -12,7 +12,9 @@ from tarefas.models import Tarefa
 
 class TarefaWorkflowTests(TestCase):
     def setUp(self):
+        gestores, _ = Group.objects.get_or_create(name='Gestores')
         user = get_user_model().objects.create_user(username='tarefa-user')
+        user.groups.add(gestores)
         self.client.force_login(user)
         self.projeto = Projeto.objects.create(nome='Projeto de tarefas')
         self.outro_projeto = Projeto.objects.create(nome='Outro projeto')
@@ -221,6 +223,8 @@ class TarefaWorkflowTests(TestCase):
 
         self.assertEqual(confirmation.status_code, 200)
         self.assertContains(confirmation, self.projeto.nome)
+        cancel_url = reverse('projetos:projeto_detalhe', args=[self.projeto.pk])
+        self.assertContains(confirmation, f'href="{cancel_url}">Cancelar</a>')
         self.assertTrue(Tarefa.objects.filter(pk=self.tarefa.pk).exists())
 
         response = self.client.post(url, follow=True)
@@ -232,64 +236,5 @@ class TarefaWorkflowTests(TestCase):
         )
         self.assertFalse(Tarefa.objects.filter(pk=self.tarefa.pk).exists())
         self.assertContains(response, 'Tarefa excluída com sucesso!')
-
-    def test_cancelar_exclusao_preserva_contexto_de_lista_e_filtros(self):
-        lista_com_filtros = (
-            f"{reverse('tarefas:tarefa_lista')}?status={Tarefa.Status.A_FAZER}"
-            f"&projeto={self.projeto.pk}"
-        )
-        confirmation_url = reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk])
-        response = self.client.get(
-            confirmation_url,
-            {'next': lista_com_filtros},
-        )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['cancel_url'], lista_com_filtros)
-
-    def test_link_de_exclusao_na_lista_transporta_os_filtros_para_cancelamento(self):
-        response = self.client.get(
-            reverse('tarefas:tarefa_lista'),
-            {
-                'status': Tarefa.Status.A_FAZER,
-                'projeto': self.projeto.pk,
-            },
-        )
-        lista_com_filtros = response.wsgi_request.get_full_path()
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            f"?next={urlencode(lista_com_filtros)}",
-        )
-
-        confirmation = self.client.get(
-            reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]),
-            {'next': lista_com_filtros},
-        )
-        self.assertEqual(
-            confirmation.context['cancel_url'],
-            lista_com_filtros,
-        )
-
-    def test_cancelar_exclusao_usa_referer_local_e_rejeita_destino_externo(self):
-        confirmation_url = reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk])
-        local_origin = (
-            f"{reverse('tarefas:tarefa_lista')}?status={Tarefa.Status.A_FAZER}"
-        )
-
-        local_response = self.client.get(
-            confirmation_url,
-            HTTP_REFERER=local_origin,
-        )
-        self.assertEqual(local_response.context['cancel_url'], local_origin)
-
-        external_response = self.client.get(
-            confirmation_url,
-            HTTP_REFERER='https://example.com/fora/',
-        )
-        self.assertEqual(
-            external_response.context['cancel_url'],
-            reverse('projetos:projeto_detalhe', args=[self.projeto.pk]),
-        )
 
 

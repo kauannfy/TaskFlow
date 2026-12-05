@@ -1,6 +1,7 @@
 from datetime import datetime, timezone as datetime_timezone
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.conf import settings
 from django.test import TestCase
 from django.utils import timezone
@@ -12,7 +13,9 @@ from tarefas.models import Tarefa
 
 class DashboardTests(TestCase):
     def setUp(self):
+        gestores, _ = Group.objects.get_or_create(name='Gestores')
         user = get_user_model().objects.create_user(username='dashboard-user')
+        user.groups.add(gestores)
         self.client.force_login(user)
 
     def test_fuso_horario_e_datas_locais_sao_configurados_para_fortaleza(self):
@@ -113,3 +116,70 @@ class AuthenticationWorkflowTests(TestCase):
         self.assertNotIn('_auth_user_id', self.client.session)
         self.assertContains(response, f'href="{reverse("login")}"')
         self.assertNotContains(response, 'aria-label="Navegação principal"')
+
+
+class GestorAccessTests(TestCase):
+    def setUp(self):
+        gestores, _ = Group.objects.get_or_create(name='Gestores')
+        self.usuario_comum = get_user_model().objects.create_user(username='usuario-comum')
+        self.gestor = get_user_model().objects.create_user(username='gestor')
+        self.gestor.groups.add(gestores)
+        self.projeto = Projeto.objects.create(nome='Projeto de acesso')
+        self.tarefa = Tarefa.objects.create(
+            projeto=self.projeto,
+            titulo='Tarefa de acesso',
+        )
+        self.urls_protegidas = [
+            reverse('projetos:projeto_lista'),
+            reverse('projetos:projeto_novo'),
+            reverse('projetos:projeto_detalhe', args=[self.projeto.pk]),
+            reverse('projetos:projeto_editar', args=[self.projeto.pk]),
+            reverse('projetos:projeto_excluir', args=[self.projeto.pk]),
+            reverse('tarefas:tarefa_nova'),
+            reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]),
+            reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]),
+        ]
+
+    def test_usuario_comum_recebe_403_nas_paginas_protegidas(self):
+        self.client.force_login(self.usuario_comum)
+
+        for url in self.urls_protegidas:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_gestor_acessa_paginas_protegidas(self):
+        self.client.force_login(self.gestor)
+
+        for url in self.urls_protegidas:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_usuario_comum_nao_ve_botoes_ou_links_de_gestor(self):
+        self.client.force_login(self.usuario_comum)
+        dashboard = self.client.get(reverse('core:dashboard'))
+        tarefas = self.client.get(reverse('tarefas:tarefa_lista'))
+
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertEqual(tarefas.status_code, 200)
+        self.assertContains(dashboard, self.projeto.nome)
+        self.assertContains(tarefas, self.projeto.nome)
+        for response in (dashboard, tarefas):
+            self.assertNotContains(response, reverse('projetos:projeto_lista'))
+            self.assertNotContains(
+                response,
+                reverse('projetos:projeto_detalhe', args=[self.projeto.pk]),
+            )
+            self.assertNotContains(response, reverse('tarefas:tarefa_nova'))
+            self.assertNotContains(
+                response,
+                reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]),
+            )
+            self.assertNotContains(
+                response,
+                reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]),
+            )
+        self.assertNotContains(dashboard, 'Novo projeto')
+        self.assertNotContains(dashboard, 'Ver projetos')
+        self.assertNotContains(tarefas, 'Cadastrar tarefa')
+        self.assertNotContains(tarefas, 'Editar tarefa')
+        self.assertNotContains(tarefas, 'Excluir tarefa')
