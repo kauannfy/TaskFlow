@@ -62,7 +62,7 @@ class TarefaWorkflowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            {tarefa.pk for tarefa in response.context['object_list']},
+            {tarefa.pk for tarefa in response.context['page_obj'].object_list},
             {tarefa_propria.pk, Tarefa.objects.get(titulo='Outra tarefa própria').pk},
         )
         self.assertEqual(list(response.context['projetos']), [self.projeto])
@@ -87,9 +87,89 @@ class TarefaWorkflowTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(list(response.context['object_list']), [self.tarefa])
+        self.assertEqual(
+            list(response.context['page_obj'].object_list),
+            [self.tarefa],
+        )
         self.assertNotContains(response, outra_tarefa.titulo)
         self.assertEqual(response.context['f_projeto'], str(self.projeto.pk))
+
+    def test_busca_tarefas_pelo_titulo(self):
+        outra_tarefa = Tarefa.objects.create(
+            projeto=self.projeto,
+            titulo='Tarefa sem correspondência',
+            responsavel=self.usuario,
+        )
+        response = self.client.get(
+            reverse('tarefas:tarefa_lista'),
+            {'busca': 'teste'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context['page_obj'].object_list),
+            [self.tarefa],
+        )
+        self.assertNotContains(response, outra_tarefa.titulo)
+
+        sem_resultados = self.client.get(
+            reverse('tarefas:tarefa_lista'),
+            {'busca': 'inexistente'},
+        )
+        self.assertContains(sem_resultados, 'Nenhum resultado encontrado')
+
+    def test_ordem_alfabetica_paginacao_e_filtros_preservados(self):
+        for numero in range(6):
+            Tarefa.objects.create(
+                projeto=self.projeto,
+                titulo=f'Pagina tarefa {numero}',
+                responsavel=self.usuario,
+                prioridade=Tarefa.Prioridade.MEDIA,
+                status=Tarefa.Status.A_FAZER,
+            )
+
+        response = self.client.get(
+            reverse('tarefas:tarefa_lista'),
+            {
+                'busca': 'Pagina',
+                'projeto': self.projeto.pk,
+                'status': Tarefa.Status.A_FAZER,
+                'prioridade': Tarefa.Prioridade.MEDIA,
+                'ordem': 'az',
+            },
+        )
+
+        page_obj = response.context['page_obj']
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(page_obj.paginator.per_page, 5)
+        self.assertEqual(
+            [tarefa.titulo for tarefa in page_obj],
+            [f'Pagina tarefa {numero}' for numero in range(5)],
+        )
+        self.assertContains(
+            response,
+            f'?busca=Pagina&projeto={self.projeto.pk}&status=a_fazer&prioridade=media&ordem=az&page=2',
+        )
+
+    def test_usuario_comum_nao_encontra_tarefa_alheia_pela_busca(self):
+        usuario = get_user_model().objects.create_user(username='busca-comum')
+        outro_usuario = get_user_model().objects.create_user(username='busca-outro')
+        tarefa_alheia = Tarefa.objects.create(
+            projeto=self.outro_projeto,
+            titulo='Segredo de outra pessoa',
+            responsavel=outro_usuario,
+        )
+        self.client.force_login(usuario)
+
+        response = self.client.get(
+            reverse('tarefas:tarefa_lista'),
+            {'busca': 'Segredo'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context['page_obj'].object_list)
+        self.assertNotContains(response, tarefa_alheia.titulo)
+        self.assertContains(response, 'Nenhum resultado encontrado')
 
     def test_secao_tarefas_permanece_ativa_em_todas_as_rotas(self):
         routes = [

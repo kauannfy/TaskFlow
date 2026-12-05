@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -21,25 +22,41 @@ def tarefa_lista_view(request):
             tarefas__responsavel=request.user
         ).distinct()
 
+    busca = request.GET.get('busca', '').strip()
     projeto = request.GET.get('projeto', '')
     status = request.GET.get('status', '')
     prioridade = request.GET.get('prioridade', '')
+    ordem = request.GET.get('ordem', 'recentes')
 
+    if busca:
+        tarefas = tarefas.filter(titulo__icontains=busca)
     if projeto.isdigit():
         tarefas = tarefas.filter(projeto_id=projeto)
     if status:
         tarefas = tarefas.filter(status=status)
     if prioridade:
         tarefas = tarefas.filter(prioridade=prioridade)
+    if ordem == 'az':
+        tarefas = tarefas.order_by('titulo')
+    else:
+        ordem = 'recentes'
+        tarefas = tarefas.order_by('-criado_em')
+
+    paginator = Paginator(tarefas, 5)
+    numero = request.GET.get('page')
+    page_obj = paginator.get_page(numero)
 
     context = {
-        'object_list': tarefas,
+        'page_obj': page_obj,
+        'busca': busca,
         'projetos': projetos,
         'status_choices': models.Tarefa.Status.choices,
         'prioridade_choices': models.Tarefa.Prioridade.choices,
         'f_projeto': projeto,
         'f_status': status,
         'f_prioridade': prioridade,
+        'ordem': ordem,
+        'eh_gestor': eh_gestor,
         'hoje': timezone.localdate(),
     }
     return render(request, 'tarefas/tarefa_list.html', context)
