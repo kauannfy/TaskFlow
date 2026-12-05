@@ -4,11 +4,21 @@
 {% block page_title %}Criar conta{% endblock %}
 
 {% block content %}
-    <h2>Criar conta</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Cadastrar</button>
-    </form>
-    <a href="{% url 'login' %}">Já tenho uma conta</a>
+    <section class="project-form-page" aria-labelledby="signup-title">
+        <div class="project-page-intro project-form-intro">
+            <div>
+                <h2 id="signup-title">Criar conta</h2>
+                <p>Informe seus dados para criar uma conta no TaskFlow.</p>
+            </div>
+        </div>
+
+        <form class="dashboard-panel project-form" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="project-form-actions">
+                <button class="dashboard-button dashboard-button-primary" type="submit">Cadastrar</button>
+            </div>
+        </form>
+        <p><a href="{% url 'login' %}">Já tenho uma conta</a></p>
+    </section>
 {% endblock %}
