@@ -91,7 +91,7 @@ O sistema deverá disponibilizar um painel inicial. Para o Gestor, exibe o total
 
 ### RF15 — Cadastrar conta de usuário
 
-O sistema deverá permitir que qualquer visitante crie uma conta informando nome de usuário, nome, sobrenome, e-mail, senha e confirmação de senha. A conta é criada como Usuário comum, sem grupo e sem privilégios. O sistema recusará nome de usuário já existente e senhas diferentes, exibindo o erro, e, após o cadastro, redirecionará o usuário ao login com mensagem de sucesso.
+O sistema deverá permitir que qualquer visitante crie uma conta informando nome de usuário, senha e confirmação de senha. A conta é criada como Usuário comum, sem grupo e sem privilégios. O sistema recusará nome de usuário já existente e senhas diferentes, exibindo o erro, e, após o cadastro, redirecionará o usuário ao login com mensagem de sucesso.
 
 ### RF16 — Fazer login
 
