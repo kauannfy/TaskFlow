@@ -1,17 +1,20 @@
 from django import forms
 
-from core.forms import EstiloMixin
 from .models import Projeto
 
 
-class ProjetoForm(EstiloMixin, forms.ModelForm):
+class ProjetoForm(forms.ModelForm):
+    required_css_class = 'required-field'
+
     class Meta:
         model = Projeto
         fields = ['nome', 'descricao', 'status', 'data_inicio', 'data_fim_prevista']
         widgets = {
-            'descricao': forms.Textarea(attrs={'rows': 4}),
-            'data_inicio': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            'data_fim_prevista': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'nome': forms.TextInput(attrs={'class': 'campo'}),
+            'descricao': forms.Textarea(attrs={'class': 'campo', 'rows': 4}),
+            'status': forms.Select(attrs={'class': 'campo'}),
+            'data_inicio': forms.DateInput(attrs={'class': 'campo', 'type': 'date'}, format='%Y-%m-%d'),
+            'data_fim_prevista': forms.DateInput(attrs={'class': 'campo', 'type': 'date'}, format='%Y-%m-%d'),
         }
 
     def clean(self):

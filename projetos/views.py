@@ -13,7 +13,7 @@ def listar_projetos(request):
     if status:
         projetos = projetos.filter(status=status)
     return render(request, 'projetos/projeto_list.html', {
-        'projeto_list': projetos,
+        'object_list': projetos,
         'status_choices': models.Projeto.Status.choices,
         'f_status': status,
     })
@@ -26,7 +26,7 @@ def detalhar_projeto(request, pk):
         (rotulo, tarefas.filter(status=valor)) for valor, rotulo in Tarefa.Status.choices
     ]
     return render(request, 'projetos/projeto_detail.html', {
-        'projeto': projeto,
+        'object': projeto,
         'colunas': colunas,
         'hoje': timezone.localdate(),
     })
@@ -63,4 +63,4 @@ def excluir_projeto(request, pk):
         projeto.delete()
         messages.success(request, 'Projeto excluído com sucesso!')
         return redirect('projetos:projeto_lista')
-    return render(request, 'projetos/projeto_confirm_delete.html', {'projeto': projeto})
+    return render(request, 'projetos/projeto_confirm_delete.html', {'object': projeto})
