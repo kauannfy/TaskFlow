@@ -1,4 +1,4 @@
-{% extends "core/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Dashboard | TaskFlow{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
@@ -10,33 +10,33 @@
             <p>Acompanhe seus projetos e veja quais tarefas precisam de atenção.</p>
         </div>
         <div class="dashboard-actions">
-            <a class="dashboard-button dashboard-button-secondary" href="{% url 'core:projeto_novo' %}">Novo projeto</a>
-            <a class="dashboard-button dashboard-button-primary" href="{% url 'core:tarefa_nova' %}">Nova tarefa</a>
+            <a class="dashboard-button dashboard-button-secondary" href="{% url 'projetos:projeto_novo' %}">Novo projeto</a>
+            <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Nova tarefa</a>
         </div>
     </section>
 
     <section class="dashboard-stats" aria-label="Resumo de projetos e tarefas">
-        <a class="dashboard-stat dashboard-stat-link" href="{% url 'core:projeto_lista' %}">
+        <a class="dashboard-stat dashboard-stat-link" href="{% url 'projetos:projeto_lista' %}">
             <span class="dashboard-stat-label">Projetos</span>
             <strong class="dashboard-stat-value">{{ total_projetos }}</strong>
             <span class="dashboard-stat-note">cadastrados</span>
         </a>
-        <a class="dashboard-stat dashboard-stat-link" href="{% url 'core:tarefa_lista' %}">
+        <a class="dashboard-stat dashboard-stat-link" href="{% url 'tarefas:tarefa_lista' %}">
             <span class="dashboard-stat-label">Tarefas</span>
             <strong class="dashboard-stat-value">{{ total_tarefas }}</strong>
             <span class="dashboard-stat-note">no total</span>
         </a>
-        <a class="dashboard-stat dashboard-stat-pending dashboard-stat-link" href="{% url 'core:tarefa_lista' %}?status=a_fazer">
+        <a class="dashboard-stat dashboard-stat-pending dashboard-stat-link" href="{% url 'tarefas:tarefa_lista' %}?status=a_fazer">
             <span class="dashboard-stat-label">Pendentes</span>
             <strong class="dashboard-stat-value">{{ tarefas_a_fazer }}</strong>
             <span class="dashboard-stat-note">a fazer</span>
         </a>
-        <a class="dashboard-stat dashboard-stat-progress dashboard-stat-link" href="{% url 'core:tarefa_lista' %}?status=em_andamento">
+        <a class="dashboard-stat dashboard-stat-progress dashboard-stat-link" href="{% url 'tarefas:tarefa_lista' %}?status=em_andamento">
             <span class="dashboard-stat-label">Em andamento</span>
             <strong class="dashboard-stat-value">{{ tarefas_em_andamento }}</strong>
             <span class="dashboard-stat-note">em execução</span>
         </a>
-        <a class="dashboard-stat dashboard-stat-complete dashboard-stat-link" href="{% url 'core:tarefa_lista' %}?status=concluida">
+        <a class="dashboard-stat dashboard-stat-complete dashboard-stat-link" href="{% url 'tarefas:tarefa_lista' %}?status=concluida">
             <span class="dashboard-stat-label">Concluídas</span>
             <strong class="dashboard-stat-value">{{ tarefas_concluidas }}</strong>
             <span class="dashboard-stat-note">finalizadas</span>
@@ -50,14 +50,14 @@
                     <h2 id="projects-heading">Projetos recentes</h2>
                     <p>Resumo dos projetos cadastrados mais recentemente.</p>
                 </div>
-                <a class="dashboard-text-link" href="{% url 'core:projeto_lista' %}">Ver projetos</a>
+                <a class="dashboard-text-link" href="{% url 'projetos:projeto_lista' %}">Ver projetos</a>
             </div>
 
             {% if projetos_recentes %}
                 <ul class="dashboard-project-list">
                     {% for projeto in projetos_recentes %}
                         <li class="dashboard-project-item">
-                            <a class="dashboard-item-title" href="{% url 'core:projeto_detalhe' projeto.pk %}">{{ projeto.nome }}</a>
+                            <a class="dashboard-item-title" href="{% url 'projetos:projeto_detalhe' projeto.pk %}">{{ projeto.nome }}</a>
                             <span class="dashboard-badge status-{{ projeto.status }}">{{ projeto.get_status_display }}</span>
                         </li>
                     {% endfor %}
@@ -73,7 +73,7 @@
                     <h2 id="open-tasks-heading">Tarefas em aberto</h2>
                     <p>Atividades pendentes ou em andamento.</p>
                 </div>
-                <a class="dashboard-text-link" href="{% url 'core:tarefa_lista' %}">Ver tarefas</a>
+                <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_lista' %}">Ver tarefas</a>
             </div>
 
             {% if tarefas_em_aberto %}
@@ -81,8 +81,8 @@
                     {% for tarefa in tarefas_em_aberto %}
                         <li class="dashboard-task-item">
                             <div class="dashboard-task-main">
-                                <a class="dashboard-item-title" href="{% url 'core:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
-                                <a class="dashboard-task-project" href="{% url 'core:projeto_detalhe' tarefa.projeto_id %}">{{ tarefa.projeto.nome }}</a>
+                                <a class="dashboard-item-title" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
+                                <a class="dashboard-task-project" href="{% url 'projetos:projeto_detalhe' tarefa.projeto_id %}">{{ tarefa.projeto.nome }}</a>
                             </div>
                             <div class="dashboard-task-meta">
                                 <span class="dashboard-badge priority-{{ tarefa.prioridade }}">{{ tarefa.get_prioridade_display }}</span>
@@ -112,7 +112,7 @@
                 {% for tarefa in tarefas_recentes %}
                     <li class="dashboard-task-item">
                         <div class="dashboard-task-main">
-                            <a class="dashboard-item-title" href="{% url 'core:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
+                            <a class="dashboard-item-title" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
                             <span class="dashboard-task-project">{{ tarefa.projeto.nome }}</span>
                         </div>
                         <div class="dashboard-task-meta">

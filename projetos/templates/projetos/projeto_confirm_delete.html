@@ -1,4 +1,4 @@
-{% extends "core/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Excluir projeto | TaskFlow{% endblock %}
 {% block page_title %}Excluir projeto{% endblock %}
@@ -25,7 +25,7 @@
                 {% endif %}
             {% endwith %}
             <div class="project-form-actions">
-                <a class="dashboard-button dashboard-button-secondary" href="{% url 'core:projeto_detalhe' object.pk %}">Cancelar</a>
+                <a class="dashboard-button dashboard-button-secondary" href="{% url 'projetos:projeto_detalhe' object.pk %}">Cancelar</a>
                 <button class="dashboard-button dashboard-button-danger" type="submit">Excluir projeto</button>
             </div>
         </form>
