@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone as datetime_timezone
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.utils import timezone
 from django.urls import reverse
 
@@ -13,14 +13,15 @@ from tarefas.models import Tarefa
 class TarefaWorkflowTests(TestCase):
     def setUp(self):
         gestores, _ = Group.objects.get_or_create(name='Gestores')
-        user = get_user_model().objects.create_user(username='tarefa-user')
-        user.groups.add(gestores)
-        self.client.force_login(user)
+        self.usuario = get_user_model().objects.create_user(username='tarefa-user')
+        self.usuario.groups.add(gestores)
+        self.client.force_login(self.usuario)
         self.projeto = Projeto.objects.create(nome='Projeto de tarefas')
         self.outro_projeto = Projeto.objects.create(nome='Outro projeto')
         self.tarefa = Tarefa.objects.create(
             projeto=self.projeto,
             titulo='Tarefa de teste',
+            responsavel=self.usuario,
             prioridade=Tarefa.Prioridade.MEDIA,
             status=Tarefa.Status.A_FAZER,
         )
@@ -33,6 +34,41 @@ class TarefaWorkflowTests(TestCase):
         self.assertContains(response, self.projeto.nome)
         self.assertContains(response, reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]))
         self.assertContains(response, reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]))
+        self.assertContains(response, 'value="em_andamento">Em andamento</button>')
+        self.assertContains(response, 'value="concluida">Concluída</button>')
+
+    def test_usuario_comum_ve_somente_tarefas_e_projetos_relacionados_na_lista(self):
+        usuario = get_user_model().objects.create_user(username='responsavel-comum')
+        outro_usuario = get_user_model().objects.create_user(username='outro-responsavel')
+        tarefa_propria = Tarefa.objects.create(
+            projeto=self.projeto,
+            titulo='Tarefa própria',
+            responsavel=usuario,
+        )
+        Tarefa.objects.create(
+            projeto=self.projeto,
+            titulo='Outra tarefa própria',
+            responsavel=usuario,
+        )
+        outro_projeto = Projeto.objects.create(nome='Projeto de outra pessoa')
+        tarefa_alheia = Tarefa.objects.create(
+            projeto=outro_projeto,
+            titulo='Tarefa alheia',
+            responsavel=outro_usuario,
+        )
+        self.client.force_login(usuario)
+
+        response = self.client.get(reverse('tarefas:tarefa_lista'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            {tarefa.pk for tarefa in response.context['object_list']},
+            {tarefa_propria.pk, Tarefa.objects.get(titulo='Outra tarefa própria').pk},
+        )
+        self.assertEqual(list(response.context['projetos']), [self.projeto])
+        self.assertContains(response, tarefa_propria.titulo)
+        self.assertNotContains(response, tarefa_alheia.titulo)
+        self.assertNotContains(response, outro_projeto.nome)
 
     def test_filtros_de_tarefas_por_projeto_status_e_prioridade(self):
         outra_tarefa = Tarefa.objects.create(
@@ -114,7 +150,7 @@ class TarefaWorkflowTests(TestCase):
                 'projeto': self.projeto.pk,
                 'titulo': 'Nova tarefa',
                 'descricao': 'Descrição',
-                'responsavel': '',
+                'responsavel': self.usuario.pk,
                 'prioridade': Tarefa.Prioridade.ALTA,
                 'status': Tarefa.Status.EM_ANDAMENTO,
                 'prazo': '',
@@ -129,6 +165,7 @@ class TarefaWorkflowTests(TestCase):
             reverse('projetos:projeto_detalhe', args=[self.projeto.pk]),
         )
         self.assertEqual(tarefa_criada.projeto, self.projeto)
+        self.assertEqual(tarefa_criada.responsavel, self.usuario)
         self.assertContains(response, 'Tarefa criada com sucesso!')
 
     def test_cadastro_de_tarefa_sem_campos_obrigatorios_nao_salva(self):
@@ -140,6 +177,7 @@ class TarefaWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('projeto', response.context['form'].errors)
         self.assertIn('titulo', response.context['form'].errors)
+        self.assertIn('responsavel', response.context['form'].errors)
         self.assertEqual(Tarefa.objects.count(), 1)
 
     def test_selects_do_formulario_de_tarefa_em_cadastro_e_edicao(self):
@@ -161,11 +199,11 @@ class TarefaWorkflowTests(TestCase):
             create_form['responsavel'].field.empty_label,
             'Selecione um responsável',
         )
-        self.assertEqual(create_form['responsavel'].field.help_text, 'Opcional.')
-        self.assertFalse(create_form['responsavel'].field.required)
-        self.assertNotIn('required-field', create_form['responsavel'].label_tag())
+        self.assertEqual(create_form['responsavel'].field.help_text, '')
+        self.assertTrue(create_form['responsavel'].field.required)
+        self.assertIn('required-field', create_form['responsavel'].label_tag())
         self.assertIn('required-field', create_form['projeto'].label_tag())
-        self.assertContains(create_response, 'Opcional.')
+        self.assertNotContains(create_response, 'Opcional.')
         self.assertIn('Selecione um projeto', str(create_form['projeto']))
         self.assertIn(self.projeto.nome, str(create_form['projeto']))
         self.assertIn('Selecione um responsável', str(create_form['responsavel']))
@@ -178,11 +216,9 @@ class TarefaWorkflowTests(TestCase):
         )
         edit_form = edit_response.context['form']
         self.assertEqual(edit_response.status_code, 200)
-        self.assertEqual(
-            edit_form['responsavel'].field.help_text,
-            'Opcional.',
-        )
-        self.assertContains(edit_response, 'Opcional.')
+        self.assertEqual(edit_form['responsavel'].field.help_text, '')
+        self.assertTrue(edit_form['responsavel'].field.required)
+        self.assertNotContains(edit_response, 'Opcional.')
         self.assertIn('Selecione um projeto', str(edit_form['projeto']))
         self.assertIn('selected', str(edit_form['projeto']))
         self.assertIn('Selecione um responsável', str(edit_form['responsavel']))
@@ -193,13 +229,16 @@ class TarefaWorkflowTests(TestCase):
         self.assertEqual(edit_form.instance.responsavel, responsavel)
 
     def test_edicao_de_tarefa_atualiza_projeto_e_exibe_mensagem(self):
+        novo_responsavel = get_user_model().objects.create_user(
+            username='novo-responsavel',
+        )
         response = self.client.post(
             reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]),
             {
                 'projeto': self.outro_projeto.pk,
                 'titulo': 'Tarefa editada',
                 'descricao': 'Descrição atualizada',
-                'responsavel': '',
+                'responsavel': novo_responsavel.pk,
                 'prioridade': Tarefa.Prioridade.BAIXA,
                 'status': Tarefa.Status.CONCLUIDA,
                 'prazo': '',
@@ -214,8 +253,146 @@ class TarefaWorkflowTests(TestCase):
             reverse('projetos:projeto_detalhe', args=[self.outro_projeto.pk]),
         )
         self.assertEqual(self.tarefa.projeto, self.outro_projeto)
+        self.assertEqual(self.tarefa.responsavel, novo_responsavel)
         self.assertEqual(self.tarefa.status, Tarefa.Status.CONCLUIDA)
         self.assertContains(response, 'Tarefa atualizada com sucesso!')
+
+    def test_responsavel_pode_mudar_status_da_propria_tarefa(self):
+        responsavel = get_user_model().objects.create_user(username='status-owner')
+        self.tarefa.responsavel = responsavel
+        self.tarefa.save(update_fields=['responsavel'])
+        self.client.force_login(responsavel)
+
+        for status in (
+            Tarefa.Status.EM_ANDAMENTO,
+            Tarefa.Status.CONCLUIDA,
+        ):
+            with self.subTest(status=status):
+                response = self.client.post(
+                    reverse('tarefas:tarefa_status', args=[self.tarefa.pk]),
+                    {'status': status},
+                    follow=True,
+                )
+
+                self.tarefa.refresh_from_db()
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    response.redirect_chain[0][0],
+                    reverse('tarefas:tarefa_lista'),
+                )
+                self.assertEqual(self.tarefa.status, status)
+                self.assertContains(
+                    response,
+                    'Status da tarefa atualizado com sucesso!',
+                )
+
+    def test_usuario_recebe_404_ao_mudar_status_de_tarefa_alheia(self):
+        responsavel = get_user_model().objects.create_user(username='outro-status-owner')
+        usuario_comum = get_user_model().objects.create_user(username='status-common')
+        self.tarefa.responsavel = responsavel
+        self.tarefa.save(update_fields=['responsavel'])
+        self.client.force_login(usuario_comum)
+
+        response = self.client.post(
+            reverse('tarefas:tarefa_status', args=[self.tarefa.pk]),
+            {'status': Tarefa.Status.CONCLUIDA},
+        )
+
+        self.tarefa.refresh_from_db()
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.tarefa.status, Tarefa.Status.A_FAZER)
+
+    def test_status_nao_altera_outros_dados_enviados_no_post(self):
+        responsavel = get_user_model().objects.create_user(username='status-owner-fields')
+        outro_responsavel = get_user_model().objects.create_user(username='forged-owner')
+        self.tarefa.responsavel = responsavel
+        self.tarefa.save(update_fields=['responsavel'])
+        self.client.force_login(responsavel)
+
+        response = self.client.post(
+            reverse('tarefas:tarefa_status', args=[self.tarefa.pk]),
+            {
+                'status': Tarefa.Status.EM_ANDAMENTO,
+                'titulo': 'Título adulterado',
+                'descricao': 'Descrição adulterada',
+                'prazo': '2030-01-01',
+                'prioridade': Tarefa.Prioridade.ALTA,
+                'projeto': self.outro_projeto.pk,
+                'responsavel': outro_responsavel.pk,
+            },
+        )
+
+        self.tarefa.refresh_from_db()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.tarefa.status, Tarefa.Status.EM_ANDAMENTO)
+        self.assertEqual(self.tarefa.titulo, 'Tarefa de teste')
+        self.assertEqual(self.tarefa.descricao, '')
+        self.assertIsNone(self.tarefa.prazo)
+        self.assertEqual(self.tarefa.prioridade, Tarefa.Prioridade.MEDIA)
+        self.assertEqual(self.tarefa.projeto, self.projeto)
+        self.assertEqual(self.tarefa.responsavel, responsavel)
+
+    def test_get_e_status_invalido_nao_alteram_a_tarefa(self):
+        url = reverse('tarefas:tarefa_status', args=[self.tarefa.pk])
+        responsavel = get_user_model().objects.create_user(username='status-invalid-owner')
+        self.tarefa.responsavel = responsavel
+        self.tarefa.save(update_fields=['responsavel'])
+        self.client.force_login(responsavel)
+
+        get_response = self.client.get(url)
+        self.assertRedirects(get_response, reverse('tarefas:tarefa_lista'))
+        self.tarefa.refresh_from_db()
+        self.assertEqual(self.tarefa.status, Tarefa.Status.A_FAZER)
+
+        response = self.client.post(url, {'status': 'invalido'})
+
+        self.assertRedirects(response, reverse('tarefas:tarefa_lista'))
+        self.tarefa.refresh_from_db()
+        self.assertEqual(self.tarefa.status, Tarefa.Status.A_FAZER)
+
+    def test_status_rejeita_post_sem_csrf(self):
+        responsavel = get_user_model().objects.create_user(username='status-csrf-owner')
+        self.tarefa.responsavel = responsavel
+        self.tarefa.save(update_fields=['responsavel'])
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(responsavel)
+
+        response = client.post(
+            reverse('tarefas:tarefa_status', args=[self.tarefa.pk]),
+            {'status': Tarefa.Status.CONCLUIDA},
+        )
+
+        self.tarefa.refresh_from_db()
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.tarefa.status, Tarefa.Status.A_FAZER)
+
+    def test_usuario_comum_nao_acessa_admin_de_tarefas(self):
+        usuario_comum = get_user_model().objects.create_user(username='admin-common')
+        self.client.force_login(usuario_comum)
+
+        response = self.client.get(reverse('admin:tarefas_tarefa_changelist'))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith('/admin/login/'))
+
+    def test_admin_usa_formulario_com_responsavel_obrigatorio(self):
+        administrador = get_user_model().objects.create_superuser(
+            username='admin-authorized',
+            password='senha-de-teste',
+        )
+        self.client.force_login(administrador)
+        urls = [
+            reverse('admin:tarefas_tarefa_add'),
+            reverse('admin:tarefas_tarefa_change', args=[self.tarefa.pk]),
+        ]
+
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(
+                    response.context['adminform'].form.fields['responsavel'].required
+                )
 
     def test_exclusao_de_tarefa_exige_post_e_exibe_mensagem(self):
         url = reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk])

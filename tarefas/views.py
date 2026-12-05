@@ -11,7 +11,16 @@ from .forms import TarefaForm
 
 @login_required
 def tarefa_lista_view(request):
+    eh_gestor = request.user.groups.filter(name='Gestores').exists()
     tarefas = models.Tarefa.objects.select_related('projeto', 'responsavel')
+    projetos = Projeto.objects.all()
+
+    if not eh_gestor:
+        tarefas = tarefas.filter(responsavel=request.user)
+        projetos = Projeto.objects.filter(
+            tarefas__responsavel=request.user
+        ).distinct()
+
     projeto = request.GET.get('projeto', '')
     status = request.GET.get('status', '')
     prioridade = request.GET.get('prioridade', '')
@@ -25,7 +34,7 @@ def tarefa_lista_view(request):
 
     context = {
         'object_list': tarefas,
-        'projetos': Projeto.objects.all(),
+        'projetos': projetos,
         'status_choices': models.Tarefa.Status.choices,
         'prioridade_choices': models.Tarefa.Prioridade.choices,
         'f_projeto': projeto,
@@ -34,6 +43,28 @@ def tarefa_lista_view(request):
         'hoje': timezone.localdate(),
     }
     return render(request, 'tarefas/tarefa_list.html', context)
+
+
+@login_required
+def tarefa_status_view(request, pk):
+    if request.method != 'POST':
+        return redirect('tarefas:tarefa_lista')
+
+    tarefa = get_object_or_404(
+        models.Tarefa,
+        pk=pk,
+        responsavel=request.user,
+    )
+    status = request.POST.get('status')
+    if status in (
+        models.Tarefa.Status.EM_ANDAMENTO,
+        models.Tarefa.Status.CONCLUIDA,
+    ):
+        tarefa.status = status
+        tarefa.save()
+        messages.success(request, 'Status da tarefa atualizado com sucesso!')
+
+    return redirect('tarefas:tarefa_lista')
 
 
 @login_required
