@@ -23,4 +23,5 @@ urlpatterns = [
     path('', include('core.urls')),
     path('', include('projetos.urls')),
     path('', include('tarefas.urls')),
+    path('usuarios/', include('usuarios.urls')),
 ]
