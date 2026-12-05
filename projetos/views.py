@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -7,6 +8,7 @@ from . import forms
 from . import models
 
 
+@login_required
 def listar_projetos(request):
     projetos = models.Projeto.objects.all()
     status = request.GET.get('status', '')
@@ -19,6 +21,7 @@ def listar_projetos(request):
     })
 
 
+@login_required
 def detalhar_projeto(request, pk):
     projeto = get_object_or_404(models.Projeto, pk=pk)
     tarefas = projeto.tarefas.select_related('responsavel')
@@ -32,6 +35,7 @@ def detalhar_projeto(request, pk):
     })
 
 
+@login_required
 def cadastrar_projeto(request):
     if request.method == 'POST':
         form = forms.ProjetoForm(request.POST)
@@ -44,6 +48,7 @@ def cadastrar_projeto(request):
     return render(request, 'projetos/projeto_form.html', {'form': form})
 
 
+@login_required
 def editar_projeto(request, pk):
     projeto = get_object_or_404(models.Projeto, pk=pk)
     if request.method == 'POST':
@@ -57,6 +62,7 @@ def editar_projeto(request, pk):
     return render(request, 'projetos/projeto_form.html', {'form': form, 'projeto': projeto})
 
 
+@login_required
 def excluir_projeto(request, pk):
     projeto = get_object_or_404(models.Projeto, pk=pk)
     if request.method == 'POST':

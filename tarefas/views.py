@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -9,6 +10,7 @@ from . import models
 from .forms import TarefaForm
 
 
+@login_required
 def tarefa_lista_view(request):
     tarefas = models.Tarefa.objects.select_related('projeto', 'responsavel')
     projeto = request.GET.get('projeto', '')
@@ -35,6 +37,7 @@ def tarefa_lista_view(request):
     return render(request, 'tarefas/tarefa_list.html', context)
 
 
+@login_required
 def tarefa_nova_view(request):
     initial = {}
     projeto = request.GET.get('projeto')
@@ -53,6 +56,7 @@ def tarefa_nova_view(request):
     return render(request, 'tarefas/tarefa_form.html', {'form': form})
 
 
+@login_required
 def tarefa_editar_view(request, pk):
     tarefa = get_object_or_404(models.Tarefa, pk=pk)
 
@@ -68,6 +72,7 @@ def tarefa_editar_view(request, pk):
     return render(request, 'tarefas/tarefa_form.html', {'form': form})
 
 
+@login_required
 def tarefa_excluir_view(request, pk):
     tarefa = get_object_or_404(models.Tarefa, pk=pk)
     projeto_id = tarefa.projeto_id
