@@ -12,9 +12,39 @@
         <a class="dashboard-button dashboard-button-primary" href="{% url 'projetos:projeto_novo' %}">Novo projeto</a>
     </section>
 
-    {% if object_list %}
+    <form class="dashboard-panel task-filters" method="get" aria-label="Buscar e filtrar projetos">
+        <div class="task-filter-field">
+            <label for="filter-search">Buscar por nome</label>
+            <input class="campo" id="filter-search" type="search" name="busca" value="{{ busca }}">
+        </div>
+
+        <div class="task-filter-field">
+            <label for="filter-status">Status</label>
+            <select class="campo" id="filter-status" name="status">
+                <option value="">Todos os status</option>
+                {% for valor, rotulo in status_choices %}
+                    <option value="{{ valor }}"{% if f_status == valor %} selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="task-filter-field">
+            <label for="filter-order">Ordenar por</label>
+            <select class="campo" id="filter-order" name="ordem">
+                <option value="recentes"{% if ordem == 'recentes' %} selected{% endif %}>Mais recentes</option>
+                <option value="az"{% if ordem == 'az' %} selected{% endif %}>A-Z</option>
+            </select>
+        </div>
+
+        <div class="task-filter-actions">
+            <a class="dashboard-button dashboard-button-secondary" href="{% url 'projetos:projeto_lista' %}">Limpar filtros</a>
+            <button class="dashboard-button dashboard-button-primary" type="submit">Filtrar</button>
+        </div>
+    </form>
+
+    {% if page_obj.object_list %}
         <section class="project-grid" aria-label="Projetos cadastrados">
-            {% for projeto in object_list %}
+            {% for projeto in page_obj %}
                 <article class="dashboard-panel project-card">
                     <div class="project-card-heading">
                         <h2>
@@ -50,10 +80,19 @@
                 </article>
             {% endfor %}
         </section>
+        <nav class="task-filter-actions" aria-label="Paginação dos projetos">
+            {% if page_obj.has_previous %}
+                <a class="dashboard-button dashboard-button-secondary" href="?busca={{ busca|urlencode }}&status={{ f_status|urlencode }}&ordem={{ ordem|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+            {% endif %}
+            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a class="dashboard-button dashboard-button-secondary" href="?busca={{ busca|urlencode }}&status={{ f_status|urlencode }}&ordem={{ ordem|urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>
+            {% endif %}
+        </nav>
     {% else %}
         <section class="dashboard-panel project-empty" aria-labelledby="empty-projects-title">
-            <h2 id="empty-projects-title">Nenhum projeto cadastrado</h2>
-            <p>Crie seu primeiro projeto para começar a organizar suas atividades.</p>
+            <h2 id="empty-projects-title">{% if busca or f_status %}Nenhum resultado encontrado{% else %}Nenhum projeto cadastrado{% endif %}</h2>
+            <p>{% if busca or f_status %}Ajuste a busca ou os filtros e tente novamente.{% else %}Crie seu primeiro projeto para começar a organizar suas atividades.{% endif %}</p>
             <a class="dashboard-button dashboard-button-primary" href="{% url 'projetos:projeto_novo' %}">Cadastrar projeto</a>
         </section>
     {% endif %}

@@ -16,6 +16,11 @@
 
     <form class="dashboard-panel task-filters" method="get" aria-label="Filtrar tarefas">
         <div class="task-filter-field">
+            <label for="filter-search">Buscar por título</label>
+            <input class="campo" id="filter-search" type="search" name="busca" value="{{ busca }}">
+        </div>
+
+        <div class="task-filter-field">
             <label for="filter-project">Projeto</label>
             <select class="campo" id="filter-project" name="projeto">
                 <option value="">Todos os projetos</option>
@@ -45,15 +50,23 @@
             </select>
         </div>
 
+        <div class="task-filter-field">
+            <label for="filter-order">Ordenar por</label>
+            <select class="campo" id="filter-order" name="ordem">
+                <option value="recentes"{% if ordem == 'recentes' %} selected{% endif %}>Mais recentes</option>
+                <option value="az"{% if ordem == 'az' %} selected{% endif %}>A-Z</option>
+            </select>
+        </div>
+
         <div class="task-filter-actions">
             <a class="dashboard-button dashboard-button-secondary" href="{% url 'tarefas:tarefa_lista' %}">Limpar filtros</a>
             <button class="dashboard-button dashboard-button-primary" type="submit">Filtrar</button>
         </div>
     </form>
 
-    {% if object_list %}
+    {% if page_obj.object_list %}
         <section class="task-list" aria-label="Tarefas cadastradas">
-            {% for tarefa in object_list %}
+            {% for tarefa in page_obj %}
                 <article class="dashboard-panel task-card">
                     <div class="task-card-heading">
                         <div class="dashboard-task-main">
@@ -110,11 +123,25 @@
                 </article>
             {% endfor %}
         </section>
+        <nav class="task-filter-actions" aria-label="Paginação das tarefas">
+            {% if page_obj.has_previous %}
+                <a class="dashboard-button dashboard-button-secondary" href="?busca={{ busca|urlencode }}&projeto={{ f_projeto|urlencode }}&status={{ f_status|urlencode }}&prioridade={{ f_prioridade|urlencode }}&ordem={{ ordem|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+            {% endif %}
+            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a class="dashboard-button dashboard-button-secondary" href="?busca={{ busca|urlencode }}&projeto={{ f_projeto|urlencode }}&status={{ f_status|urlencode }}&prioridade={{ f_prioridade|urlencode }}&ordem={{ ordem|urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>
+            {% endif %}
+        </nav>
     {% else %}
         <section class="dashboard-panel project-empty task-empty" aria-labelledby="empty-tasks-title">
-            <h2 id="empty-tasks-title">{% if f_projeto or f_status or f_prioridade %}Nenhuma tarefa encontrada{% else %}Nenhuma tarefa cadastrada{% endif %}</h2>
-            {% if projetos %}
-                <p>{% if f_projeto or f_status or f_prioridade %}Ajuste os filtros ou cadastre uma nova tarefa.{% else %}Cadastre uma tarefa para começar a acompanhar suas atividades.{% endif %}</p>
+            <h2 id="empty-tasks-title">{% if busca or f_projeto or f_status or f_prioridade %}Nenhum resultado encontrado{% else %}Nenhuma tarefa cadastrada{% endif %}</h2>
+            {% if busca or f_projeto or f_status or f_prioridade %}
+                <p>Ajuste a busca ou os filtros e tente novamente.</p>
+                {% if eh_gestor %}
+                    <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
+                {% endif %}
+            {% elif projetos %}
+                <p>Cadastre uma tarefa para começar a acompanhar suas atividades.</p>
                 {% if eh_gestor %}
                     <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Cadastrar tarefa</a>
                 {% endif %}

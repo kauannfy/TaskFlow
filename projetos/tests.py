@@ -25,6 +25,62 @@ class ProjetoWorkflowTests(TestCase):
         self.assertContains(response, self.projeto.nome)
         self.assertContains(response, reverse('projetos:projeto_novo'))
 
+    def test_busca_projetos_pelo_nome(self):
+        outro_projeto = Projeto.objects.create(nome='Projeto diferente')
+        response = self.client.get(
+            reverse('projetos:projeto_lista'),
+            {'busca': 'teste'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context['page_obj'].object_list),
+            [self.projeto],
+        )
+        self.assertContains(response, self.projeto.nome)
+        self.assertNotContains(response, outro_projeto.nome)
+
+        sem_resultados = self.client.get(
+            reverse('projetos:projeto_lista'),
+            {'busca': 'inexistente'},
+        )
+        self.assertContains(sem_resultados, 'Nenhum resultado encontrado')
+
+    def test_ordem_alfabetica_e_limite_de_cinco_projetos_por_pagina(self):
+        nomes = ['Zulu', 'Bravo', 'Echo', 'Alpha', 'Charlie', 'Delta']
+        for nome in nomes:
+            Projeto.objects.create(nome=nome)
+
+        response = self.client.get(
+            reverse('projetos:projeto_lista'),
+            {'ordem': 'az'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['page_obj'].paginator.per_page, 5)
+        self.assertEqual(
+            [projeto.nome for projeto in response.context['page_obj']],
+            ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'],
+        )
+        self.assertContains(response, 'Página 1 de 2')
+
+    def test_link_de_paginacao_preserva_busca_status_e_ordem(self):
+        for numero in range(6):
+            Projeto.objects.create(
+                nome=f'Pesquisa pagina {numero}',
+                status=Projeto.Status.PLANEJADO,
+            )
+
+        response = self.client.get(
+            reverse('projetos:projeto_lista'),
+            {'busca': 'Pesquisa', 'status': 'planejado', 'ordem': 'az'},
+        )
+
+        self.assertContains(
+            response,
+            '?busca=Pesquisa&status=planejado&ordem=az&page=2',
+        )
+
     def test_cadastro_de_projeto_valido_exibe_mensagem(self):
         response = self.client.post(
             reverse('projetos:projeto_novo'),
