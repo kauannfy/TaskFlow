@@ -106,6 +106,64 @@ class AuthenticationWorkflowTests(TestCase):
             f"{reverse('login')}?next={reverse('core:dashboard')}",
         )
 
+    def test_visitante_e_redirecionado_ao_login_nas_paginas_de_projetos_e_tarefas(self):
+        projeto = Projeto.objects.create(nome='Projeto para visitante')
+        tarefa = Tarefa.objects.create(
+            projeto=projeto,
+            titulo='Tarefa para visitante',
+        )
+        urls = [
+            reverse('projetos:projeto_lista'),
+            reverse('projetos:projeto_detalhe', args=[projeto.pk]),
+            reverse('projetos:projeto_novo'),
+            reverse('projetos:projeto_editar', args=[projeto.pk]),
+            reverse('projetos:projeto_excluir', args=[projeto.pk]),
+            reverse('tarefas:tarefa_lista'),
+            reverse('tarefas:tarefa_nova'),
+            reverse('tarefas:tarefa_editar', args=[tarefa.pk]),
+            reverse('tarefas:tarefa_excluir', args=[tarefa.pk]),
+        ]
+
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertRedirects(
+                    response,
+                    f'{reverse("login")}?next={url}',
+                )
+
+    def test_post_de_visitante_para_status_ou_exclusao_nao_altera_dados(self):
+        responsavel = get_user_model().objects.create_user(
+            username='visitante-responsavel',
+        )
+        projeto = Projeto.objects.create(nome='Projeto protegido')
+        tarefa = Tarefa.objects.create(
+            projeto=projeto,
+            titulo='Tarefa protegida',
+            responsavel=responsavel,
+            status=Tarefa.Status.A_FAZER,
+        )
+        urls_e_dados = [
+            (
+                reverse('tarefas:tarefa_status', args=[tarefa.pk]),
+                {'status': Tarefa.Status.CONCLUIDA},
+            ),
+            (reverse('tarefas:tarefa_excluir', args=[tarefa.pk]), {}),
+            (reverse('projetos:projeto_excluir', args=[projeto.pk]), {}),
+        ]
+
+        for url, dados in urls_e_dados:
+            with self.subTest(url=url):
+                response = self.client.post(url, dados)
+                self.assertRedirects(
+                    response,
+                    f'{reverse("login")}?next={url}',
+                )
+                self.assertEqual(Projeto.objects.count(), 1)
+                self.assertEqual(Tarefa.objects.count(), 1)
+                tarefa.refresh_from_db()
+                self.assertEqual(tarefa.status, Tarefa.Status.A_FAZER)
+
     def test_login_valido_autentica_e_redireciona_ao_dashboard(self):
         user = get_user_model().objects.create_user(
             username='login-user',
@@ -178,6 +236,71 @@ class GestorAccessTests(TestCase):
         for url in self.urls_protegidas:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_usuario_comum_recebe_403_em_post_de_gestao_sem_alterar_o_banco(self):
+        self.client.force_login(self.usuario_comum)
+        projeto_count = Projeto.objects.count()
+        tarefa_count = Tarefa.objects.count()
+        urls_e_dados = [
+            (
+                reverse('projetos:projeto_novo'),
+                {
+                    'nome': 'Projeto criado por usuário comum',
+                    'descricao': 'Não deve ser salvo',
+                    'status': Projeto.Status.PLANEJADO,
+                },
+            ),
+            (
+                reverse('projetos:projeto_editar', args=[self.projeto.pk]),
+                {
+                    'nome': 'Projeto alterado por usuário comum',
+                    'descricao': 'Não deve ser salvo',
+                    'status': Projeto.Status.EM_ANDAMENTO,
+                },
+            ),
+            (reverse('projetos:projeto_excluir', args=[self.projeto.pk]), {}),
+            (
+                reverse('tarefas:tarefa_nova'),
+                {
+                    'projeto': self.projeto.pk,
+                    'titulo': 'Tarefa criada por usuário comum',
+                    'descricao': 'Não deve ser salva',
+                    'responsavel': self.usuario_comum.pk,
+                    'prioridade': Tarefa.Prioridade.ALTA,
+                    'status': Tarefa.Status.EM_ANDAMENTO,
+                    'prazo': '',
+                },
+            ),
+            (
+                reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]),
+                {
+                    'projeto': self.projeto.pk,
+                    'titulo': 'Tarefa alterada por usuário comum',
+                    'descricao': 'Não deve ser salva',
+                    'responsavel': self.usuario_comum.pk,
+                    'prioridade': Tarefa.Prioridade.ALTA,
+                    'status': Tarefa.Status.EM_ANDAMENTO,
+                    'prazo': '',
+                },
+            ),
+            (reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]), {}),
+        ]
+
+        for url, dados in urls_e_dados:
+            with self.subTest(url=url):
+                response = self.client.post(url, dados)
+                self.assertEqual(response.status_code, 403)
+
+        self.assertEqual(Projeto.objects.count(), projeto_count)
+        self.assertEqual(Tarefa.objects.count(), tarefa_count)
+        self.projeto.refresh_from_db()
+        self.tarefa.refresh_from_db()
+        self.assertEqual(self.projeto.nome, 'Projeto de acesso')
+        self.assertEqual(self.projeto.status, Projeto.Status.PLANEJADO)
+        self.assertEqual(self.tarefa.titulo, 'Tarefa de acesso')
+        self.assertEqual(self.tarefa.projeto, self.projeto)
+        self.assertEqual(self.tarefa.responsavel, self.usuario_comum)
+        self.assertEqual(self.tarefa.status, Tarefa.Status.A_FAZER)
 
     def test_gestor_acessa_paginas_protegidas(self):
         self.client.force_login(self.gestor)
