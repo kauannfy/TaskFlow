@@ -1,58 +1,96 @@
-from django.contrib.messages.views import SuccessMessageMixin
-from django.urls import reverse_lazy
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.paginator import Paginator
+from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from tarefas.models import Tarefa
-from .forms import ProjetoForm
-from .models import Projeto
+from usuarios.permissions import usuario_gestor
+from . import forms
+from . import models
 
 
-class ProjetoListView(ListView):
-    model = Projeto
+@login_required
+@user_passes_test(usuario_gestor)
+def listar_projetos(request):
+    projetos = models.Projeto.objects.all()
+    busca = request.GET.get('busca', '').strip()
+    status = request.GET.get('status', '')
+    ordem = request.GET.get('ordem', 'recentes')
 
-    def get_queryset(self):
-        qs = super().get_queryset()
-        status = self.request.GET.get('status')
-        if status:
-            qs = qs.filter(status=status)
-        return qs
+    if busca:
+        projetos = projetos.filter(nome__icontains=busca)
+    if status:
+        projetos = projetos.filter(status=status)
+    if ordem == 'az':
+        projetos = projetos.order_by('nome')
+    else:
+        ordem = 'recentes'
+        projetos = projetos.order_by('-criado_em')
 
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx['status_choices'] = Projeto.Status.choices
-        ctx['f_status'] = self.request.GET.get('status', '')
-        return ctx
+    paginator = Paginator(projetos, 5)
+    numero = request.GET.get('page')
+    page_obj = paginator.get_page(numero)
 
-
-class ProjetoDetailView(DetailView):
-    model = Projeto
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        tarefas = self.object.tarefas.select_related('responsavel')
-        ctx['colunas'] = [
-            (rotulo, tarefas.filter(status=valor)) for valor, rotulo in Tarefa.Status.choices
-        ]
-        ctx['hoje'] = timezone.localdate()
-        return ctx
-
-
-class ProjetoCreateView(SuccessMessageMixin, CreateView):
-    model = Projeto
-    form_class = ProjetoForm
-    success_url = reverse_lazy('projetos:projeto_lista')
-    success_message = 'Projeto criado com sucesso!'
+    return render(request, 'projetos/projeto_list.html', {
+        'page_obj': page_obj,
+        'busca': busca,
+        'status_choices': models.Projeto.Status.choices,
+        'f_status': status,
+        'ordem': ordem,
+    })
 
 
-class ProjetoUpdateView(SuccessMessageMixin, UpdateView):
-    model = Projeto
-    form_class = ProjetoForm
-    success_url = reverse_lazy('projetos:projeto_lista')
-    success_message = 'Projeto atualizado com sucesso!'
+@login_required
+@user_passes_test(usuario_gestor)
+def detalhar_projeto(request, pk):
+    projeto = get_object_or_404(models.Projeto, pk=pk)
+    tarefas = projeto.tarefas.select_related('responsavel')
+    colunas = [
+        (rotulo, tarefas.filter(status=valor)) for valor, rotulo in Tarefa.Status.choices
+    ]
+    return render(request, 'projetos/projeto_detail.html', {
+        'object': projeto,
+        'colunas': colunas,
+        'hoje': timezone.localdate(),
+    })
 
 
-class ProjetoDeleteView(SuccessMessageMixin, DeleteView):
-    model = Projeto
-    success_url = reverse_lazy('projetos:projeto_lista')
-    success_message = 'Projeto excluído com sucesso!'
+@login_required
+@user_passes_test(usuario_gestor)
+def cadastrar_projeto(request):
+    if request.method == 'POST':
+        form = forms.ProjetoForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Projeto criado com sucesso!')
+            return redirect('projetos:projeto_lista')
+    else:
+        form = forms.ProjetoForm()
+    return render(request, 'projetos/projeto_form.html', {'form': form})
+
+
+@login_required
+@user_passes_test(usuario_gestor)
+def editar_projeto(request, pk):
+    projeto = get_object_or_404(models.Projeto, pk=pk)
+    if request.method == 'POST':
+        form = forms.ProjetoForm(request.POST, instance=projeto)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Projeto atualizado com sucesso!')
+            return redirect('projetos:projeto_lista')
+    else:
+        form = forms.ProjetoForm(instance=projeto)
+    return render(request, 'projetos/projeto_form.html', {'form': form, 'projeto': projeto})
+
+
+@login_required
+@user_passes_test(usuario_gestor)
+def excluir_projeto(request, pk):
+    projeto = get_object_or_404(models.Projeto, pk=pk)
+    if request.method == 'POST':
+        projeto.delete()
+        messages.success(request, 'Projeto excluído com sucesso!')
+        return redirect('projetos:projeto_lista')
+    return render(request, 'projetos/projeto_confirm_delete.html', {'object': projeto})

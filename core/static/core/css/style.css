@@ -810,6 +810,51 @@ a.navigation-link:hover {
     gap: 22px;
 }
 
+.project-form > p {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+}
+
+.project-form > p label {
+    color: #46536a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.project-form > p input,
+.project-form > p select,
+.project-form > p textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #dce2ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #202b3c;
+    font: inherit;
+    font-size: 14px;
+}
+
+.project-form > p input:focus,
+.project-form > p select:focus,
+.project-form > p textarea:focus {
+    border-color: var(--color-primary);
+    outline: 3px solid rgb(49 87 200 / 14%);
+}
+
+.project-form .errorlist {
+    margin: 0;
+    padding-left: 18px;
+    color: #ad453d;
+    font-size: 12px;
+}
+
+.project-form .helptext {
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
 .project-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -968,6 +1013,12 @@ a.navigation-link:hover {
     outline: 3px solid rgb(49 87 200 / 14%);
 }
 
+nav.task-filter-actions {
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+}
+
 .task-filter-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1082,6 +1133,10 @@ a.navigation-link:hover {
 
     .task-filter-actions .dashboard-button {
         flex: 1;
+    }
+
+    nav.task-filter-actions .dashboard-button {
+        flex: 0 1 auto;
     }
 
     .task-card-details {

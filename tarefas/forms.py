@@ -10,7 +10,7 @@ class TarefaForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['projeto'].empty_label = 'Selecione um projeto'
         self.fields['responsavel'].empty_label = 'Selecione um responsável'
-        self.fields['responsavel'].help_text = 'Opcional.'
+        self.fields['responsavel'].required = True
 
     class Meta:
         model = Tarefa

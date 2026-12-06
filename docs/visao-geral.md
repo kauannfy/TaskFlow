@@ -2,11 +2,11 @@
 
 ## 1. Apresentação do sistema
 
-O **TaskFlow** é um sistema web de uso individual desenvolvido para facilitar a organização, o gerenciamento e o acompanhamento de projetos e tarefas pessoais. A aplicação permite que a pessoa usuária cadastre projetos, organize atividades, defina prioridades e acompanhe o andamento de cada tarefa.
+O **TaskFlow** é um sistema web para gerenciamento em equipe de projetos e tarefas. Um Gestor organiza projetos, cadastra tarefas e atribui cada tarefa a um usuário responsável. Usuários comuns acompanham as tarefas atribuídas a eles e atualizam seu andamento.
 
 A proposta é reunir, em um único ambiente, as principais informações necessárias para o gerenciamento de atividades, proporcionando uma visualização mais clara daquilo que precisa ser realizado, do que está em andamento e do que já foi concluído.
 
-O sistema será desenvolvido utilizando tecnologias de desenvolvimento web, tendo o Django como framework para o backend e HTML, CSS e JavaScript para a construção das interfaces. Sua estrutura será organizada para permitir o cadastro, a consulta, a edição e a exclusão dos dados relacionados aos projetos e às tarefas.
+O sistema utiliza tecnologias de desenvolvimento web, tendo o Django como framework para o backend e HTML, CSS e JavaScript para a construção das interfaces. Sua estrutura permite cadastrar, consultar, editar e excluir os dados relacionados aos projetos e às tarefas.
 
 ## 2. Problema identificado
 
@@ -20,7 +20,7 @@ O TaskFlow busca solucionar esse problema oferecendo um ambiente digital no qual
 
 ## 3. Justificativa
 
-O desenvolvimento do TaskFlow justifica-se pela importância de uma boa organização para a execução de projetos e atividades. Ter acesso às informações de maneira centralizada facilita o planejamento, melhora o acompanhamento das tarefas e contribui para organizar as responsabilidades individuais.
+O desenvolvimento do TaskFlow justifica-se pela importância de uma boa organização para a execução de projetos e atividades em equipe. Ter acesso às informações de maneira centralizada facilita o planejamento, melhora o acompanhamento das tarefas e contribui para organizar as responsabilidades de cada integrante.
 
 A utilização de um sistema web também proporciona maior praticidade, pois permite consultar e gerenciar as informações por meio de uma interface acessível em navegadores.
 
@@ -30,72 +30,69 @@ Além de atender a uma necessidade de organização, o desenvolvimento do projet
 
 ### 4.1. Objetivo geral
 
-Desenvolver um sistema web para gerenciamento de projetos e tarefas, permitindo cadastrar, organizar, visualizar e acompanhar atividades de maneira simples e centralizada.
+Desenvolver um sistema web para gerenciamento em equipe de projetos e tarefas, permitindo cadastrar, organizar, visualizar e acompanhar atividades de maneira simples e centralizada.
 
 ### 4.2. Objetivos específicos
 
 - Permitir o cadastro e o gerenciamento de projetos.
 - Possibilitar a criação de tarefas vinculadas a projetos.
-- Permitir identificar o responsável associado a uma tarefa.
+- Permitir que o Gestor atribua cada tarefa a um usuário responsável.
+- Permitir que o responsável acompanhe suas tarefas e atualize o status delas.
 - Possibilitar a classificação das tarefas de acordo com suas prioridades.
 - Permitir a atualização e o acompanhamento do status das tarefas.
 - Facilitar a visualização dos projetos e das atividades relacionadas.
-- Disponibilizar funcionalidades para edição e exclusão de projetos e tarefas.
+- Disponibilizar ao Gestor funcionalidades para edição e exclusão de projetos e tarefas.
 - Apresentar as informações por meio de interfaces organizadas e intuitivas.
 
 ## 5. Público-alvo
 
-O TaskFlow é destinado a uma pessoa que precisa organizar seus projetos pessoais, estudos e atividades do cotidiano. O sistema não oferece gerenciamento de equipes, colaboração entre usuários ou compartilhamento de projetos.
+O TaskFlow é destinado a equipes que precisam organizar projetos e distribuir tarefas entre seus integrantes. O Gestor administra os projetos e tarefas; cada usuário comum acompanha as tarefas atribuídas a ele.
 
 ## 6. Funcionamento geral do sistema
 
-O funcionamento do TaskFlow será baseado na organização de projetos e tarefas relacionadas a eles.
+O TaskFlow organiza projetos e tarefas relacionadas a eles. Visitantes podem criar uma conta e acessar o login. As contas novas são de usuários comuns; o Administrador usa o Django Admin para criar o grupo `Gestores` e adicionar contas a ele.
 
-Inicialmente, o usuário poderá acessar o sistema e visualizar o Dashboard, que funcionará como um painel de acompanhamento das informações principais. Nele serão apresentados indicadores e informações resumidas sobre os projetos e as tarefas cadastradas.
+O Gestor pode cadastrar, consultar, editar e excluir projetos e tarefas. Ao cadastrar ou editar uma tarefa, escolhe obrigatoriamente um usuário responsável. O Gestor acompanha todas as tarefas no Dashboard e nas listagens.
 
-A partir da navegação principal, será possível acessar a área de projetos, na qual o usuário poderá cadastrar novos projetos, visualizar os existentes, editar suas informações ou excluí-los.
+O usuário comum consulta somente as tarefas atribuídas a ele, pode alterar o status delas para Em andamento ou Concluída e vê no Dashboard somente informações das próprias tarefas.
 
-Cada projeto poderá possuir diversas tarefas vinculadas. Na área de tarefas, a pessoa usuária poderá cadastrar atividades, informar seus títulos e descrições, registrar o responsável associado, estabelecer prioridades e acompanhar seus respectivos status.
-
-Dessa forma, as tarefas estarão relacionadas aos projetos correspondentes, permitindo uma organização mais clara das atividades e facilitando o acompanhamento do desenvolvimento de cada projeto.
-
-O sistema também contará com funcionalidades de edição e exclusão, permitindo manter as informações atualizadas de acordo com as necessidades dos usuários.
+As listagens permitem busca, filtros, ordenação e paginação. As tarefas ficam vinculadas aos projetos correspondentes, facilitando o acompanhamento das atividades de cada projeto.
 
 ## 7. Principais funcionalidades
 
 ### 7.1. Cadastro e gerenciamento de projetos
 
-Permitir a criação de projetos, o preenchimento de suas informações principais, a consulta dos projetos cadastrados, a edição de dados e a exclusão de registros.
+Permitir que o Gestor crie projetos, preencha suas informações principais, consulte os projetos cadastrados, edite dados e exclua registros.
 
 ### 7.2. Cadastro de tarefas vinculadas aos projetos
 
-Possibilitar a criação de tarefas relacionadas a projetos existentes, permitindo organizar as atividades de acordo com o projeto ao qual pertencem.
+Possibilitar que o Gestor crie tarefas relacionadas a projetos existentes, organizando as atividades de acordo com o projeto ao qual pertencem.
 
 ### 7.3. Definição de responsáveis
 
-Permitir identificar o responsável associado a cada tarefa, sem oferecer gerenciamento de equipes ou colaboração entre pessoas.
+Permitir que o Gestor selecione um usuário cadastrado como responsável por cada tarefa. O responsável visualiza essa tarefa e pode atualizar seu status, sem alterar os demais dados.
 
 ### 7.4. Definição de prioridades
 
-Possibilitar a classificação das tarefas conforme seu nível de prioridade, ajudando os usuários a identificar quais atividades precisam de maior atenção.
+Possibilitar que o Gestor classifique as tarefas conforme seu nível de prioridade, ajudando a equipe a identificar quais atividades precisam de maior atenção.
 
 ### 7.5. Acompanhamento do status das tarefas
 
-Permitir acompanhar a situação de cada tarefa por meio de estados que representem seu andamento, facilitando a identificação das atividades pendentes, em execução ou concluídas.
+Permitir que o Gestor acompanhe os estados das tarefas e que o responsável altere o status da própria tarefa para Em andamento ou Concluída.
 
 ### 7.6. Visualização de projetos e atividades
 
-Disponibilizar telas organizadas para consultar os projetos cadastrados e visualizar as tarefas relacionadas a cada um deles.
+Disponibilizar telas para consultar projetos e tarefas relacionadas, com busca, filtros, ordenação e paginação nas listagens.
 
 ### 7.7. Edição e exclusão de registros
 
-Permitir modificar informações de projetos e tarefas já cadastrados, assim como excluir registros quando necessário, mantendo a organização dos dados.
+Permitir que o Gestor modifique informações de projetos e tarefas já cadastrados e exclua registros quando necessário.
 
 ### 7.8. Dashboard
 
-Apresentar um painel inicial com informações resumidas sobre os projetos e as tarefas, oferecendo uma visão geral das atividades cadastradas e facilitando o acompanhamento do sistema.
+Apresentar um painel inicial com informações resumidas conforme o perfil: o Gestor acompanha projetos e todas as tarefas; o usuário comum acompanha somente suas tarefas.
 
-## 8. Tecnologias previstas
+## 8. Tecnologias utilizadas
 
 Para o desenvolvimento do TaskFlow, serão utilizadas as seguintes tecnologias:
 
@@ -109,16 +106,16 @@ Para o desenvolvimento do TaskFlow, serão utilizadas as seguintes tecnologias:
 
 ## 9. Resultados esperados
 
-Com o desenvolvimento do TaskFlow, espera-se disponibilizar uma aplicação web funcional capaz de centralizar o gerenciamento de projetos e tarefas, tornando a organização das atividades mais simples e eficiente.
+O TaskFlow centraliza o gerenciamento de projetos e tarefas, tornando a organização das atividades da equipe mais simples e eficiente.
 
-Espera-se que a pessoa usuária consiga cadastrar projetos, adicionar tarefas, registrar o responsável associado, definir prioridades e acompanhar o andamento das atividades por meio de uma interface intuitiva.
+O Gestor pode cadastrar projetos, adicionar tarefas, atribuir responsáveis e definir prioridades. Cada usuário comum acompanha suas tarefas e atualiza o andamento delas por meio da aplicação.
 
 Além disso, o projeto deverá demonstrar a aplicação prática dos conhecimentos adquiridos durante o curso Técnico Integrado em Informática, envolvendo desenvolvimento frontend e backend, integração com banco de dados, organização de código e utilização de ferramentas de versionamento.
 
 ## 10. Considerações finais
 
-O TaskFlow propõe uma solução simples para uma necessidade comum em diferentes contextos: organizar projetos e acompanhar suas atividades. Ao reunir informações sobre projetos, tarefas, responsáveis, prioridades e status em um único ambiente, o sistema pretende facilitar o planejamento e o acompanhamento das demandas.
+O TaskFlow oferece uma solução para equipes organizarem projetos e acompanharem suas atividades. Ao reunir informações sobre projetos, tarefas, responsáveis, prioridades e status em um único ambiente, o sistema facilita o planejamento e o acompanhamento das demandas.
 
 O desenvolvimento da aplicação também representa uma oportunidade de aplicar conhecimentos técnicos na construção de um sistema web completo, desde o planejamento e a documentação até a implementação e os testes das funcionalidades.
 
-Dessa maneira, o TaskFlow busca unir praticidade, organização e aprendizado por meio de uma ferramenta voltada ao gerenciamento de projetos e tarefas.
+Dessa maneira, o TaskFlow reúne praticidade e organização em uma ferramenta para gerenciamento em equipe de projetos e tarefas.

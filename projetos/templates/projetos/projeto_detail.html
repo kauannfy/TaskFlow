@@ -79,7 +79,7 @@
                                         <p>{{ tarefa.nome_responsavel }}</p>
                                         <div class="project-task-actions">
                                             <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">Editar</a>
-                                            <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}?next={% url 'projetos:projeto_detalhe' object.pk %}">Excluir</a>
+                                            <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}">Excluir</a>
                                         </div>
                                     </li>
                                 {% endfor %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar | TaskFlow{% endblock %}
+{% block page_title %}Entrar{% endblock %}
+
+{% block content %}
+    <section class="project-form-page" aria-labelledby="login-title">
+        <div class="project-page-intro project-form-intro">
+            <div>
+                <h2 id="login-title">Entrar no TaskFlow</h2>
+                <p>Informe seu usuário e sua senha.</p>
+            </div>
+        </div>
+
+        <form class="dashboard-panel project-form" method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="project-form-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="project-form-grid">
+                <div class="project-form-field">
+                    <label class="required-field" for="id_username">Usuário</label>
+                    <input
+                        class="campo"
+                        type="text"
+                        id="id_username"
+                        name="username"
+                        value="{{ form.username.value|default_if_none:'' }}"
+                        autocomplete="username"
+                        required
+                    >
+                    {% if form.username.errors %}
+                        <div class="project-form-errors" role="alert">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="project-form-field">
+                    <label class="required-field" for="id_password">Senha</label>
+                    <input
+                        class="campo"
+                        type="password"
+                        id="id_password"
+                        name="password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    {% if form.password.errors %}
+                        <div class="project-form-errors" role="alert">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="project-form-actions">
+                <button class="dashboard-button dashboard-button-primary" type="submit">Entrar</button>
+            </div>
+        </form>
+        <p><a href="{% url 'usuarios:cadastro' %}">Criar conta</a></p>
+    </section>
+{% endblock %}

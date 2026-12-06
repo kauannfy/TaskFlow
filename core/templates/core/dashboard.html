@@ -10,17 +10,21 @@
             <p>Acompanhe seus projetos e veja quais tarefas precisam de atenção.</p>
         </div>
         <div class="dashboard-actions">
-            <a class="dashboard-button dashboard-button-secondary" href="{% url 'projetos:projeto_novo' %}">Novo projeto</a>
-            <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Nova tarefa</a>
+            {% if eh_gestor %}
+                <a class="dashboard-button dashboard-button-secondary" href="{% url 'projetos:projeto_novo' %}">Novo projeto</a>
+                <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_nova' %}">Nova tarefa</a>
+            {% endif %}
         </div>
     </section>
 
     <section class="dashboard-stats" aria-label="Resumo de projetos e tarefas">
-        <a class="dashboard-stat dashboard-stat-link" href="{% url 'projetos:projeto_lista' %}">
-            <span class="dashboard-stat-label">Projetos</span>
-            <strong class="dashboard-stat-value">{{ total_projetos }}</strong>
-            <span class="dashboard-stat-note">cadastrados</span>
-        </a>
+        {% if eh_gestor %}
+            <a class="dashboard-stat dashboard-stat-link" href="{% url 'projetos:projeto_lista' %}">
+                <span class="dashboard-stat-label">Projetos</span>
+                <strong class="dashboard-stat-value">{{ total_projetos }}</strong>
+                <span class="dashboard-stat-note">cadastrados</span>
+            </a>
+        {% endif %}
         <a class="dashboard-stat dashboard-stat-link" href="{% url 'tarefas:tarefa_lista' %}">
             <span class="dashboard-stat-label">Tarefas</span>
             <strong class="dashboard-stat-value">{{ total_tarefas }}</strong>
@@ -44,28 +48,30 @@
     </section>
 
     <div class="dashboard-sections">
-        <section class="dashboard-panel" aria-labelledby="projects-heading">
-            <div class="dashboard-panel-heading">
-                <div>
-                    <h2 id="projects-heading">Projetos recentes</h2>
-                    <p>Resumo dos projetos cadastrados mais recentemente.</p>
+        {% if eh_gestor %}
+            <section class="dashboard-panel" aria-labelledby="projects-heading">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2 id="projects-heading">Projetos recentes</h2>
+                        <p>Resumo dos projetos cadastrados mais recentemente.</p>
+                    </div>
+                    <a class="dashboard-text-link" href="{% url 'projetos:projeto_lista' %}">Ver projetos</a>
                 </div>
-                <a class="dashboard-text-link" href="{% url 'projetos:projeto_lista' %}">Ver projetos</a>
-            </div>
 
-            {% if projetos_recentes %}
-                <ul class="dashboard-project-list">
-                    {% for projeto in projetos_recentes %}
-                        <li class="dashboard-project-item">
-                            <a class="dashboard-item-title" href="{% url 'projetos:projeto_detalhe' projeto.pk %}">{{ projeto.nome }}</a>
-                            <span class="dashboard-badge status-{{ projeto.status }}">{{ projeto.get_status_display }}</span>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="dashboard-empty">Ainda não há projetos cadastrados.</p>
-            {% endif %}
-        </section>
+                {% if projetos_recentes %}
+                    <ul class="dashboard-project-list">
+                        {% for projeto in projetos_recentes %}
+                            <li class="dashboard-project-item">
+                                <a class="dashboard-item-title" href="{% url 'projetos:projeto_detalhe' projeto.pk %}">{{ projeto.nome }}</a>
+                                <span class="dashboard-badge status-{{ projeto.status }}">{{ projeto.get_status_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="dashboard-empty">Ainda não há projetos cadastrados.</p>
+                {% endif %}
+            </section>
+        {% endif %}
 
         <section class="dashboard-panel" aria-labelledby="open-tasks-heading">
             <div class="dashboard-panel-heading">
@@ -81,8 +87,13 @@
                     {% for tarefa in tarefas_em_aberto %}
                         <li class="dashboard-task-item">
                             <div class="dashboard-task-main">
-                                <a class="dashboard-item-title" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
-                                <a class="dashboard-task-project" href="{% url 'projetos:projeto_detalhe' tarefa.projeto_id %}">{{ tarefa.projeto.nome }}</a>
+                                {% if eh_gestor %}
+                                    <a class="dashboard-item-title" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
+                                    <a class="dashboard-task-project" href="{% url 'projetos:projeto_detalhe' tarefa.projeto_id %}">{{ tarefa.projeto.nome }}</a>
+                                {% else %}
+                                    <span class="dashboard-item-title">{{ tarefa.titulo }}</span>
+                                    <span class="dashboard-task-project">{{ tarefa.projeto.nome }}</span>
+                                {% endif %}
                             </div>
                             <div class="dashboard-task-meta">
                                 <span class="dashboard-badge priority-{{ tarefa.prioridade }}">{{ tarefa.get_prioridade_display }}</span>
@@ -112,7 +123,11 @@
                 {% for tarefa in tarefas_recentes %}
                     <li class="dashboard-task-item">
                         <div class="dashboard-task-main">
-                            <a class="dashboard-item-title" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
+                            {% if eh_gestor %}
+                                <a class="dashboard-item-title" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
+                            {% else %}
+                                <span class="dashboard-item-title">{{ tarefa.titulo }}</span>
+                            {% endif %}
                             <span class="dashboard-task-project">{{ tarefa.projeto.nome }}</span>
                         </div>
                         <div class="dashboard-task-meta">
