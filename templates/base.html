@@ -46,55 +46,31 @@
 
                 <ul class="navigation-list">
 
-                    {% url 'core:dashboard' as dashboard_url %}
                     <li>
-                        {% if dashboard_url %}
-                            <a
-                                class="navigation-link{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}"
-                                href="{{ dashboard_url }}"
-                                {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}
-                            >
-                                <span class="navigation-icon" aria-hidden="true">⌂</span>
-                                <span>Dashboard</span>
-                            </a>
-                        {% else %}
-                            <span class="navigation-link is-unavailable" aria-disabled="true" title="Rota ainda não configurada">
-                                <span class="navigation-icon" aria-hidden="true">⌂</span>
-                                <span>Dashboard</span>
-                            </span>
-                        {% endif %}
+                        <a
+                            class="navigation-link{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}"
+                            href="{% url 'core:dashboard' %}"
+                            {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}
+                        >
+                            <span class="navigation-icon" aria-hidden="true">⌂</span>
+                            <span>Dashboard</span>
+                        </a>
                     </li>
 
                     {% if eh_gestor %}
-                        {% url 'projetos:projeto_lista' as project_list_url %}
                         <li>
-                            {% if project_list_url %}
-                                <a class="navigation-link{% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %} is-active{% endif %}" href="{{ project_list_url }}" {% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %}aria-current="page"{% endif %}>
-                                    <span class="navigation-icon" aria-hidden="true">▦</span>
-                                    <span>Projetos</span>
-                                </a>
-                            {% else %}
-                                <span class="navigation-link is-unavailable" aria-disabled="true" title="Rota ainda não configurada">
-                                    <span class="navigation-icon" aria-hidden="true">▦</span>
-                                    <span>Projetos</span>
-                                </span>
-                            {% endif %}
+                            <a class="navigation-link{% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %} is-active{% endif %}" href="{% url 'projetos:projeto_lista' %}" {% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %}aria-current="page"{% endif %}>
+                                <span class="navigation-icon" aria-hidden="true">▦</span>
+                                <span>Projetos</span>
+                            </a>
                         </li>
                     {% endif %}
 
-                    {% url 'tarefas:tarefa_lista' as task_list_url %}
                     <li>
-                        {% if task_list_url %}
-                            <a class="navigation-link{% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %} is-active{% endif %}" href="{{ task_list_url }}" {% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %}aria-current="page"{% endif %}>
-                                <span class="navigation-icon" aria-hidden="true">☷</span>
-                                <span>Tarefas</span>
-                            </a>
-                        {% else %}
-                            <span class="navigation-link is-unavailable" aria-disabled="true" title="Rota ainda não configurada">
-                                <span class="navigation-icon" aria-hidden="true">☷</span>
-                                <span>Tarefas</span>
-                            </span>
-                        {% endif %}
+                        <a class="navigation-link{% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %} is-active{% endif %}" href="{% url 'tarefas:tarefa_lista' %}" {% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %}aria-current="page"{% endif %}>
+                            <span class="navigation-icon" aria-hidden="true">☷</span>
+                            <span>Tarefas</span>
+                        </a>
                     </li>
 
                 </ul>
