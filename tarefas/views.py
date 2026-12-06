@@ -6,8 +6,8 @@ from django.utils import timezone
 
 from projetos.models import Projeto
 from usuarios.permissions import usuario_gestor
+from . import forms
 from . import models
-from .forms import TarefaForm
 
 
 @login_required
@@ -56,7 +56,6 @@ def tarefa_lista_view(request):
         'f_status': status,
         'f_prioridade': prioridade,
         'ordem': ordem,
-        'eh_gestor': eh_gestor,
         'hoje': timezone.localdate(),
     }
     return render(request, 'tarefas/tarefa_list.html', context)
@@ -93,13 +92,13 @@ def tarefa_nova_view(request):
         initial['projeto'] = projeto
 
     if request.method == 'POST':
-        form = TarefaForm(request.POST)
+        form = forms.TarefaForm(request.POST)
         if form.is_valid():
             tarefa = form.save()
             messages.success(request, 'Tarefa criada com sucesso!')
             return redirect('projetos:projeto_detalhe', pk=tarefa.projeto_id)
     else:
-        form = TarefaForm(initial=initial)
+        form = forms.TarefaForm(initial=initial)
 
     return render(request, 'tarefas/tarefa_form.html', {'form': form})
 
@@ -110,13 +109,13 @@ def tarefa_editar_view(request, pk):
     tarefa = get_object_or_404(models.Tarefa, pk=pk)
 
     if request.method == 'POST':
-        form = TarefaForm(request.POST, instance=tarefa)
+        form = forms.TarefaForm(request.POST, instance=tarefa)
         if form.is_valid():
             tarefa = form.save()
             messages.success(request, 'Tarefa atualizada com sucesso!')
             return redirect('projetos:projeto_detalhe', pk=tarefa.projeto_id)
     else:
-        form = TarefaForm(instance=tarefa)
+        form = forms.TarefaForm(instance=tarefa)
 
     return render(request, 'tarefas/tarefa_form.html', {'form': form})
 
