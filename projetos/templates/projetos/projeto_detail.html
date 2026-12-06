@@ -76,7 +76,7 @@
                                         {% if tarefa.prazo and tarefa.prazo < hoje and tarefa.status != 'concluida' %}
                                             <span class="dashboard-badge task-overdue">Atrasada</span>
                                         {% endif %}
-                                        <p>{{ tarefa.nome_responsavel }}</p>
+                                        <p>Responsável: <strong>{{ tarefa.nome_responsavel }}</strong></p>
                                         <div class="project-task-actions">
                                             <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">Editar</a>
                                             <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}">Excluir</a>

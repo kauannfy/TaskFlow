@@ -22,12 +22,10 @@ def dashboard_view(request):
         'tarefas_concluidas': tarefas.filter(
             status=Tarefa.Status.CONCLUIDA
         ).count(),
-        'tarefas_recentes': tarefas.select_related(
-            'projeto', 'responsavel'
-        ).order_by('-atualizado_em')[:5],
+        'tarefas_recentes': tarefas.order_by('-atualizado_em')[:5],
         'tarefas_em_aberto': tarefas.filter(
             status__in=[Tarefa.Status.A_FAZER, Tarefa.Status.EM_ANDAMENTO]
-        ).select_related('projeto').order_by('-criado_em')[:5],
+        ).order_by('-criado_em')[:5],
         'hoje': timezone.localdate(),
     }
     if eh_gestor:

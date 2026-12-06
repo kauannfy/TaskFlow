@@ -54,7 +54,7 @@ O TaskFlow organiza projetos e tarefas relacionadas a eles. Visitantes podem cri
 
 O Gestor pode cadastrar, consultar, editar e excluir projetos e tarefas. Ao cadastrar ou editar uma tarefa, escolhe obrigatoriamente um usuário responsável. O Gestor acompanha todas as tarefas no Dashboard e nas listagens.
 
-O usuário comum consulta somente as tarefas atribuídas a ele, pode alterar o status delas para Em andamento ou Concluída e vê no Dashboard somente informações das próprias tarefas.
+O usuário comum consulta somente as tarefas atribuídas a ele, pode alterar o status delas para A fazer, Em andamento ou Concluída e vê no Dashboard somente informações das próprias tarefas.
 
 As listagens permitem busca, filtros, ordenação e paginação. As tarefas ficam vinculadas aos projetos correspondentes, facilitando o acompanhamento das atividades de cada projeto.
 
@@ -78,7 +78,7 @@ Possibilitar que o Gestor classifique as tarefas conforme seu nível de priorida
 
 ### 7.5. Acompanhamento do status das tarefas
 
-Permitir que o Gestor acompanhe os estados das tarefas e que o responsável altere o status da própria tarefa para Em andamento ou Concluída.
+Permitir que o Gestor acompanhe os estados das tarefas e que o responsável altere o status da própria tarefa para A fazer, Em andamento ou Concluída.
 
 ### 7.6. Visualização de projetos e atividades
 

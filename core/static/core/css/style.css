@@ -1423,3 +1423,15 @@ a.navigation-link:hover { background: rgb(255 255 255 / 10%); color: #fff; }
 .dashboard-stat-complete { border-top-color: #25845f; }
 .page-footer { background: #dfe7f7; border-top: 0; }
 .dashboard-button-secondary:hover { background: #eef3ff; }
+
+.status-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 0 auto; }
+.status-actions-label { color: #46536a; font-size: 13px; font-weight: 600; }
+.status-button { border: 0; color: #fff; cursor: pointer; }
+.status-button-a_fazer { background: #a35c00; }
+.status-button-a_fazer:hover { background: #824900; }
+.status-button-em_andamento { background: #2f5bd8; }
+.status-button-em_andamento:hover { background: #2346b3; }
+.status-button-concluida { background: #25845f; }
+.status-button-concluida:hover { background: #1d6a4c; }
+.status-button:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 600px) { .status-actions { justify-content: flex-start; margin-left: 0; } }

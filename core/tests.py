@@ -56,6 +56,7 @@ class DashboardTests(TestCase):
         self.assertEqual(response.context['tarefas_concluidas'], 1)
         self.assertContains(response, reverse('tarefas:tarefa_editar', args=[pendente.pk]))
         self.assertContains(response, reverse('projetos:projeto_detalhe', args=[projeto.pk]))
+        self.assertContains(response, 'Atualizações recentes')
 
     def test_dashboard_exibe_estados_vazios(self):
         response = self.client.get(reverse('core:dashboard'))
@@ -95,6 +96,7 @@ class DashboardTests(TestCase):
         self.assertContains(response, tarefa_propria.titulo)
         self.assertNotContains(response, tarefa_alheia.titulo)
         self.assertNotContains(response, 'Projetos recentes')
+        self.assertNotContains(response, 'Atualizações recentes')
 
 
 class AuthenticationWorkflowTests(TestCase):
@@ -119,6 +121,7 @@ class AuthenticationWorkflowTests(TestCase):
             reverse('projetos:projeto_editar', args=[projeto.pk]),
             reverse('projetos:projeto_excluir', args=[projeto.pk]),
             reverse('tarefas:tarefa_lista'),
+            reverse('tarefas:tarefa_detalhe', args=[tarefa.pk]),
             reverse('tarefas:tarefa_nova'),
             reverse('tarefas:tarefa_editar', args=[tarefa.pk]),
             reverse('tarefas:tarefa_excluir', args=[tarefa.pk]),

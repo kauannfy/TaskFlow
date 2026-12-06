@@ -106,19 +106,13 @@
 
                     <div class="task-card-footer">
                         <span class="project-created">Atualizada em {{ tarefa.atualizado_em|date:"d/m/Y" }}</span>
-                        {% if tarefa.responsavel == request.user %}
-                            <form class="task-card-actions" method="post" action="{% url 'tarefas:tarefa_status' tarefa.pk %}">
-                                {% csrf_token %}
-                                <button class="dashboard-button dashboard-button-secondary" type="submit" name="status" value="em_andamento">Em andamento</button>
-                                <button class="dashboard-button dashboard-button-primary" type="submit" name="status" value="concluida">Concluída</button>
-                            </form>
-                        {% endif %}
-                        {% if eh_gestor %}
-                            <div class="task-card-actions">
+                        <div class="task-card-actions">
+                            <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_detalhe' tarefa.pk %}">Ver detalhes</a>
+                            {% if eh_gestor %}
                                 <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">Editar tarefa</a>
                                 <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}">Excluir tarefa</a>
-                            </div>
-                        {% endif %}
+                            {% endif %}
+                        </div>
                     </div>
                 </article>
             {% endfor %}

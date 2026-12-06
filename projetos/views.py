@@ -45,7 +45,7 @@ def listar_projetos(request):
 @user_passes_test(usuario_gestor)
 def detalhar_projeto(request, pk):
     projeto = get_object_or_404(models.Projeto, pk=pk)
-    tarefas = projeto.tarefas.select_related('responsavel')
+    tarefas = projeto.tarefas
     colunas = [
         (rotulo, tarefas.filter(status=valor)) for valor, rotulo in Tarefa.Status.choices
     ]

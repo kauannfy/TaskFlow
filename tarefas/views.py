@@ -13,7 +13,7 @@ from . import models
 @login_required
 def tarefa_lista_view(request):
     eh_gestor = request.user.groups.filter(name='Gestores').exists()
-    tarefas = models.Tarefa.objects.select_related('projeto', 'responsavel')
+    tarefas = models.Tarefa.objects.all()
     projetos = Projeto.objects.all()
 
     if not eh_gestor:
@@ -62,6 +62,20 @@ def tarefa_lista_view(request):
 
 
 @login_required
+def tarefa_detalhe_view(request, pk):
+    tarefas = models.Tarefa.objects.all()
+    if not request.user.groups.filter(name='Gestores').exists():
+        tarefas = tarefas.filter(responsavel=request.user)
+
+    tarefa = get_object_or_404(tarefas, pk=pk)
+    return render(
+        request,
+        'tarefas/tarefa_detail.html',
+        {'object': tarefa, 'hoje': timezone.localdate()},
+    )
+
+
+@login_required
 def tarefa_status_view(request, pk):
     if request.method != 'POST':
         return redirect('tarefas:tarefa_lista')
@@ -73,12 +87,16 @@ def tarefa_status_view(request, pk):
     )
     status = request.POST.get('status')
     if status in (
+        models.Tarefa.Status.A_FAZER,
         models.Tarefa.Status.EM_ANDAMENTO,
         models.Tarefa.Status.CONCLUIDA,
     ):
         tarefa.status = status
         tarefa.save()
         messages.success(request, 'Status da tarefa atualizado com sucesso!')
+
+    if request.POST.get('voltar') == 'detalhe':
+        return redirect('tarefas:tarefa_detalhe', pk=tarefa.pk)
 
     return redirect('tarefas:tarefa_lista')
 

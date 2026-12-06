@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{{ object.titulo }} | TaskFlow{% endblock %}
+{% block page_title %}Detalhes da tarefa{% endblock %}
+
+{% block content %}
+    <section class="project-page-intro detail-page-intro" aria-labelledby="task-title">
+        <div>
+            <h2 id="task-title">{{ object.titulo }}</h2>
+            <p>Acompanhe as informações e o andamento desta tarefa.</p>
+        </div>
+        <div class="detail-actions">
+            <a class="dashboard-button dashboard-button-secondary" href="{% url 'tarefas:tarefa_lista' %}">Voltar às tarefas</a>
+        </div>
+    </section>
+
+    <section class="dashboard-panel project-detail-panel" aria-label="Informações da tarefa">
+        <div class="project-detail-heading">
+            <h2>Informações da tarefa</h2>
+            <span class="dashboard-badge status-{{ object.status }}">{{ object.get_status_display }}</span>
+        </div>
+
+        {% if object.descricao %}
+            <p class="project-detail-description">{{ object.descricao|linebreaksbr }}</p>
+        {% else %}
+            <p class="project-detail-description project-description-empty">Esta tarefa não possui descrição.</p>
+        {% endif %}
+
+        <dl class="project-dates project-detail-dates">
+            <div>
+                <dt>Projeto</dt>
+                <dd>{{ object.projeto.nome }}</dd>
+            </div>
+            <div>
+                <dt>Prioridade</dt>
+                <dd><span class="dashboard-badge priority-{{ object.prioridade }}">{{ object.get_prioridade_display }}</span></dd>
+            </div>
+            <div>
+                <dt>Responsável</dt>
+                <dd>{{ object.nome_responsavel }}</dd>
+            </div>
+            <div>
+                <dt>Prazo</dt>
+                <dd>
+                    {{ object.prazo|date:"d/m/Y"|default:"—" }}
+                    {% if object.prazo and object.prazo < hoje and object.status != 'concluida' %}
+                        <span class="dashboard-badge task-overdue">Atrasada</span>
+                    {% endif %}
+                </dd>
+            </div>
+            <div>
+                <dt>Criada em</dt>
+                <dd>{{ object.criado_em|date:"d/m/Y" }}</dd>
+            </div>
+            <div>
+                <dt>Atualizada em</dt>
+                <dd>{{ object.atualizado_em|date:"d/m/Y" }}</dd>
+            </div>
+        </dl>
+
+        {% if object.responsavel == request.user %}
+            <form class="status-actions" method="post" action="{% url 'tarefas:tarefa_status' object.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="voltar" value="detalhe">
+                <span class="status-actions-label">Status da tarefa:</span>
+                <button class="dashboard-button status-button status-button-a_fazer" type="submit" name="status" value="a_fazer" {% if object.status == 'a_fazer' %}disabled{% endif %}>A fazer</button>
+                <button class="dashboard-button status-button status-button-em_andamento" type="submit" name="status" value="em_andamento" {% if object.status == 'em_andamento' %}disabled{% endif %}>Em andamento</button>
+                <button class="dashboard-button status-button status-button-concluida" type="submit" name="status" value="concluida" {% if object.status == 'concluida' %}disabled{% endif %}>Concluída</button>
+            </form>
+        {% endif %}
+
+        {% if eh_gestor %}
+            <div class="project-detail-actions">
+                <a class="dashboard-button dashboard-button-secondary" href="{% url 'tarefas:tarefa_editar' object.pk %}">Editar tarefa</a>
+                <a class="dashboard-button dashboard-button-danger" href="{% url 'tarefas:tarefa_excluir' object.pk %}">Excluir tarefa</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

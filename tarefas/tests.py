@@ -32,10 +32,57 @@ class TarefaWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.tarefa.titulo)
         self.assertContains(response, self.projeto.nome)
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_detalhe", args=[self.tarefa.pk])}">Ver detalhes</a>',
+        )
         self.assertContains(response, reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]))
         self.assertContains(response, reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]))
-        self.assertContains(response, 'value="em_andamento">Em andamento</button>')
-        self.assertContains(response, 'value="concluida">Concluída</button>')
+        self.assertNotContains(response, 'value="em_andamento">Em andamento</button>')
+        self.assertNotContains(response, 'value="concluida">Concluída</button>')
+
+    def test_responsavel_abre_detalhe_e_ve_botoes_de_status(self):
+        responsavel = get_user_model().objects.create_user(username='detalhe-responsavel')
+        self.tarefa.responsavel = responsavel
+        self.tarefa.save(update_fields=['responsavel'])
+        self.client.force_login(responsavel)
+
+        response = self.client.get(
+            reverse('tarefas:tarefa_detalhe', args=[self.tarefa.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.tarefa.titulo)
+        self.assertContains(response, 'name="voltar" value="detalhe"')
+        self.assertContains(response, 'Status da tarefa:')
+        self.assertContains(response, 'name="status" value="a_fazer" disabled')
+        self.assertContains(response, 'name="status" value="em_andamento"')
+        self.assertContains(response, 'name="status" value="concluida"')
+
+    def test_usuario_comum_recebe_404_no_detalhe_de_tarefa_alheia(self):
+        usuario = get_user_model().objects.create_user(username='detalhe-comum')
+        self.client.force_login(usuario)
+
+        response = self.client.get(
+            reverse('tarefas:tarefa_detalhe', args=[self.tarefa.pk]),
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_gestor_abre_detalhe_de_tarefa_de_outra_pessoa(self):
+        responsavel = get_user_model().objects.create_user(username='detalhe-outro')
+        tarefa = Tarefa.objects.create(
+            projeto=self.projeto,
+            titulo='Tarefa de outra pessoa',
+            responsavel=responsavel,
+        )
+
+        response = self.client.get(
+            reverse('tarefas:tarefa_detalhe', args=[tarefa.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, tarefa.titulo)
 
     def test_usuario_comum_ve_somente_tarefas_e_projetos_relacionados_na_lista(self):
         usuario = get_user_model().objects.create_user(username='responsavel-comum')
@@ -174,6 +221,7 @@ class TarefaWorkflowTests(TestCase):
     def test_secao_tarefas_permanece_ativa_em_todas_as_rotas(self):
         routes = [
             reverse('tarefas:tarefa_lista'),
+            reverse('tarefas:tarefa_detalhe', args=[self.tarefa.pk]),
             reverse('tarefas:tarefa_nova'),
             reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]),
             reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]),
@@ -365,6 +413,25 @@ class TarefaWorkflowTests(TestCase):
                     response,
                     'Status da tarefa atualizado com sucesso!',
                 )
+
+    def test_status_a_fazer_redireciona_de_volta_ao_detalhe(self):
+        responsavel = get_user_model().objects.create_user(username='status-detail-owner')
+        self.tarefa.responsavel = responsavel
+        self.tarefa.status = Tarefa.Status.CONCLUIDA
+        self.tarefa.save(update_fields=['responsavel', 'status'])
+        self.client.force_login(responsavel)
+
+        response = self.client.post(
+            reverse('tarefas:tarefa_status', args=[self.tarefa.pk]),
+            {'status': Tarefa.Status.A_FAZER, 'voltar': 'detalhe'},
+        )
+
+        self.tarefa.refresh_from_db()
+        self.assertRedirects(
+            response,
+            reverse('tarefas:tarefa_detalhe', args=[self.tarefa.pk]),
+        )
+        self.assertEqual(self.tarefa.status, Tarefa.Status.A_FAZER)
 
     def test_usuario_recebe_404_ao_mudar_status_de_tarefa_alheia(self):
         responsavel = get_user_model().objects.create_user(username='outro-status-owner')

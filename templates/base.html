@@ -53,7 +53,7 @@
                     {% endif %}
 
                     <li>
-                        <a class="navigation-link{% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %} is-active{% endif %}" href="{% url 'tarefas:tarefa_lista' %}" {% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %}aria-current="page"{% endif %}>
+                        <a class="navigation-link{% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_detalhe' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %} is-active{% endif %}" href="{% url 'tarefas:tarefa_lista' %}" {% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_detalhe' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %}aria-current="page"{% endif %}>
                             <span>Tarefas</span>
                         </a>
                     </li>

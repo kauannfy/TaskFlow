@@ -14,7 +14,7 @@ O **TaskFlow** é uma aplicação web para gerenciamento de projetos e tarefas e
 ## Perfis
 
 - **Visitante:** pode criar uma conta e acessar o login.
-- **Usuário comum:** vê somente as tarefas atribuídas a ele e pode marcá-las como Em andamento ou Concluída.
+- **Usuário comum:** vê somente as tarefas atribuídas a ele e pode marcá-las como A fazer, Em andamento ou Concluída.
 - **Gestor:** usuário do grupo `Gestores`; gerencia projetos e tarefas e acompanha todas as tarefas.
 
 ## Apps

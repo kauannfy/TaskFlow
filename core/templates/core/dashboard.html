@@ -111,45 +111,43 @@
         </section>
     </div>
 
-    {% if tarefas_recentes %}
-        <section class="dashboard-panel dashboard-recent-panel" aria-labelledby="recent-activity-heading">
-            <div class="dashboard-panel-heading">
-                <div>
-                    <h2 id="recent-activity-heading">Atualizações recentes</h2>
-                    <p>Tarefas atualizadas mais recentemente.</p>
+    {% if eh_gestor %}
+        {% if tarefas_recentes %}
+            <section class="dashboard-panel dashboard-recent-panel" aria-labelledby="recent-activity-heading">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2 id="recent-activity-heading">Atualizações recentes</h2>
+                        <p>Tarefas atualizadas mais recentemente.</p>
+                    </div>
                 </div>
-            </div>
-            <ul class="dashboard-task-list">
-                {% for tarefa in tarefas_recentes %}
-                    <li class="dashboard-task-item">
-                        <div class="dashboard-task-main">
-                            {% if eh_gestor %}
+                <ul class="dashboard-task-list">
+                    {% for tarefa in tarefas_recentes %}
+                        <li class="dashboard-task-item">
+                            <div class="dashboard-task-main">
                                 <a class="dashboard-item-title" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">{{ tarefa.titulo }}</a>
-                            {% else %}
-                                <span class="dashboard-item-title">{{ tarefa.titulo }}</span>
-                            {% endif %}
-                            <span class="dashboard-task-project">{{ tarefa.projeto.nome }}</span>
-                        </div>
-                        <div class="dashboard-task-meta">
-                            <span class="dashboard-badge priority-{{ tarefa.prioridade }}">{{ tarefa.get_prioridade_display }}</span>
-                            <span class="dashboard-badge status-{{ tarefa.status }}">{{ tarefa.get_status_display }}</span>
-                            {% if tarefa.prazo and tarefa.prazo < hoje and tarefa.status != 'concluida' %}
-                                <span class="dashboard-badge task-overdue">Atrasada</span>
-                            {% endif %}
-                        </div>
-                    </li>
-                {% endfor %}
-            </ul>
-        </section>
-    {% else %}
-        <section class="dashboard-panel dashboard-recent-panel" aria-labelledby="recent-activity-heading">
-            <div class="dashboard-panel-heading">
-                <div>
-                    <h2 id="recent-activity-heading">Atualizações recentes</h2>
-                    <p>As tarefas atualizadas recentemente aparecerão aqui.</p>
+                                <span class="dashboard-task-project">{{ tarefa.projeto.nome }}</span>
+                            </div>
+                            <div class="dashboard-task-meta">
+                                <span class="dashboard-badge priority-{{ tarefa.prioridade }}">{{ tarefa.get_prioridade_display }}</span>
+                                <span class="dashboard-badge status-{{ tarefa.status }}">{{ tarefa.get_status_display }}</span>
+                                {% if tarefa.prazo and tarefa.prazo < hoje and tarefa.status != 'concluida' %}
+                                    <span class="dashboard-badge task-overdue">Atrasada</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% else %}
+            <section class="dashboard-panel dashboard-recent-panel" aria-labelledby="recent-activity-heading">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2 id="recent-activity-heading">Atualizações recentes</h2>
+                        <p>As tarefas atualizadas recentemente aparecerão aqui.</p>
+                    </div>
                 </div>
-            </div>
-            <p class="dashboard-empty">Ainda não há atualizações de tarefas.</p>
-        </section>
+                <p class="dashboard-empty">Ainda não há atualizações de tarefas.</p>
+            </section>
+        {% endif %}
     {% endif %}
 {% endblock %}

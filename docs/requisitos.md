@@ -21,7 +21,7 @@ O sistema utiliza Python e Django no backend, HTML, CSS e JavaScript no frontend
 ### Perfis de usuário
 
 - **Visitante:** não autenticado; acessa somente as páginas de login e de cadastro.
-- **Usuário comum:** toda conta criada no cadastro público, sem grupo; visualiza somente as tarefas atribuídas a ele, altera o status delas para Em andamento ou Concluída e vê um Dashboard apenas com os próprios dados; não cria, edita nem exclui projetos ou tarefas.
+- **Usuário comum:** toda conta criada no cadastro público, sem grupo; visualiza somente as tarefas atribuídas a ele, altera o status delas para A fazer, Em andamento ou Concluída e vê um Dashboard apenas com os próprios dados; não cria, edita nem exclui projetos ou tarefas.
 - **Gestor:** usuário do grupo "Gestores"; cria, edita, exclui e consulta projetos e tarefas, atribui cada tarefa a um responsável e acompanha o andamento de todas as tarefas.
 - **Administrador:** usa o Django Admin para criar o grupo "Gestores" e adicionar contas a ele.
 
@@ -79,7 +79,7 @@ O sistema deverá permitir que o Gestor classifique as tarefas com as prioridade
 
 ### RF12 — Atualizar o status das tarefas
 
-O sistema deverá permitir alterar o status das tarefas entre A fazer, Em andamento e Concluída. O responsável pela tarefa (Usuário comum) pode alterar somente o status da própria tarefa, para Em andamento ou Concluída, sem modificar os demais dados; o Gestor altera o status ao editar a tarefa.
+O sistema deverá permitir alterar o status das tarefas entre A fazer, Em andamento e Concluída. O responsável pela tarefa (Usuário comum) pode alterar somente o status da própria tarefa, para A fazer, Em andamento ou Concluída, sem modificar os demais dados; o Gestor altera o status ao editar a tarefa.
 
 ### RF13 — Visualizar tarefas relacionadas a um projeto
 
