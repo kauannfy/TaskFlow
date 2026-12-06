@@ -26,18 +26,6 @@
             <aside class="sidebar" id="primary-navigation">
 
             <a class="brand" href="{% url 'core:dashboard' %}" aria-label="TaskFlow, ir para o Dashboard"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
-                <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                            d="M5 12.5 9.2 17 19 7"
-                            stroke="currentColor"
-                            stroke-width="2.4"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
-                    </svg>
-                </span>
-
                 <span class="brand-name">TaskFlow</span>
             </a>
 
@@ -52,7 +40,6 @@
                             href="{% url 'core:dashboard' %}"
                             {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}
                         >
-                            <span class="navigation-icon" aria-hidden="true">⌂</span>
                             <span>Dashboard</span>
                         </a>
                     </li>
@@ -60,7 +47,6 @@
                     {% if eh_gestor %}
                         <li>
                             <a class="navigation-link{% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %} is-active{% endif %}" href="{% url 'projetos:projeto_lista' %}" {% if request.resolver_match.url_name == 'projeto_lista' or request.resolver_match.url_name == 'projeto_novo' or request.resolver_match.url_name == 'projeto_detalhe' or request.resolver_match.url_name == 'projeto_editar' or request.resolver_match.url_name == 'projeto_excluir' %}aria-current="page"{% endif %}>
-                                <span class="navigation-icon" aria-hidden="true">▦</span>
                                 <span>Projetos</span>
                             </a>
                         </li>
@@ -68,7 +54,6 @@
 
                     <li>
                         <a class="navigation-link{% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %} is-active{% endif %}" href="{% url 'tarefas:tarefa_lista' %}" {% if request.resolver_match.url_name == 'tarefa_lista' or request.resolver_match.url_name == 'tarefa_nova' or request.resolver_match.url_name == 'tarefa_editar' or request.resolver_match.url_name == 'tarefa_excluir' %}aria-current="page"{% endif %}>
-                            <span class="navigation-icon" aria-hidden="true">☷</span>
                             <span>Tarefas</span>
                         </a>
                     </li>
@@ -121,8 +106,6 @@
                             <button class="dashboard-button dashboard-button-secondary" type="submit">Sair</button>
                         </form>
                     </div>
-                {% else %}
-                    <a class="dashboard-button dashboard-button-secondary" href="{% url 'login' %}">Entrar</a>
                 {% endif %}
             </header>
 

@@ -14,7 +14,62 @@
 
         <form class="dashboard-panel project-form" method="post">
             {% csrf_token %}
-            {{ form.as_p }}
+
+            {% if form.non_field_errors %}
+                <div class="project-form-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="project-form-grid">
+                <div class="project-form-field project-form-field-wide">
+                    <label class="required-field" for="id_username">Usuário</label>
+                    <input
+                        class="campo"
+                        type="text"
+                        id="id_username"
+                        name="username"
+                        value="{{ form.username.value|default_if_none:'' }}"
+                        autocomplete="username"
+                        required
+                    >
+                    <span class="helptext">Letras, números e @/./+/-/_ apenas.</span>
+                    {% if form.username.errors %}
+                        <div class="project-form-errors" role="alert">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="project-form-field">
+                    <label class="required-field" for="id_password1">Senha</label>
+                    <input
+                        class="campo"
+                        type="password"
+                        id="id_password1"
+                        name="password1"
+                        autocomplete="new-password"
+                        required
+                    >
+                    {% if form.password1.errors %}
+                        <div class="project-form-errors" role="alert">{{ form.password1.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="project-form-field">
+                    <label class="required-field" for="id_password2">Confirmação de senha</label>
+                    <input
+                        class="campo"
+                        type="password"
+                        id="id_password2"
+                        name="password2"
+                        autocomplete="new-password"
+                        required
+                    >
+                    {% if form.password2.errors %}
+                        <div class="project-form-errors" role="alert">{{ form.password2.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
             <div class="project-form-actions">
                 <button class="dashboard-button dashboard-button-primary" type="submit">Cadastrar</button>
             </div>

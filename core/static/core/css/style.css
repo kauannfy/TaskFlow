@@ -341,6 +341,25 @@ a.navigation-link:hover {
     gap: 10px;
 }
 
+.topbar .dashboard-actions {
+    margin-left: auto;
+    align-items: center;
+    flex-wrap: nowrap;
+    width: auto;
+    min-width: 0;
+}
+
+.topbar .dashboard-actions span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.topbar .dashboard-actions form {
+    margin: 0;
+}
+
 .dashboard-button {
     display: inline-flex;
     min-height: 40px;
@@ -1372,3 +1391,35 @@ nav.task-filter-actions {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* ===== Paleta ===== */
+:root {
+    background: #eaf0fb;
+    --color-primary: #2f5bd8;
+    --color-primary-dark: #2346b3;
+    --color-accent: #7c5cdb;
+    --color-border: #d9e1f2;
+    --color-text-muted: #55627a;
+    --nav-bg: #1b2a5e;
+    --nav-text: #d6defa;
+}
+body { background: #eaf0fb; }
+.sidebar { background: var(--nav-bg); border-right: 0; }
+.brand { color: #fff; }
+.brand:hover { background: rgb(255 255 255 / 10%); color: #fff; }
+.navigation-heading { color: #9fb0e6; }
+.navigation-link { color: var(--nav-text); }
+a.navigation-link:hover { background: rgb(255 255 255 / 10%); color: #fff; }
+.navigation-link.is-active { background: #fff; color: var(--nav-bg); }
+.sidebar-footer { border-top-color: rgb(255 255 255 / 18%); color: #9fb0e6; }
+.topbar { background: linear-gradient(90deg, #2f5bd8, #7c5cdb); border-bottom: 0; }
+.topbar .page-heading, .topbar .dashboard-actions span { color: #fff; }
+.menu-toggle { background: rgb(255 255 255 / 15%); border-color: rgb(255 255 255 / 40%); }
+.menu-toggle span { background: #fff; }
+.dashboard-stat, .dashboard-panel { border-color: var(--color-border); box-shadow: 0 1px 3px rgb(27 42 94 / 8%); }
+.dashboard-stat { border-top: 4px solid var(--color-primary); }
+.dashboard-stat-pending { border-top-color: #e08a1e; }
+.dashboard-stat-progress { border-top-color: var(--color-accent); }
+.dashboard-stat-complete { border-top-color: #25845f; }
+.page-footer { background: #dfe7f7; border-top: 0; }
+.dashboard-button-secondary:hover { background: #eef3ff; }

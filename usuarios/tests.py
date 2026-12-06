@@ -4,6 +4,17 @@ from django.urls import reverse
 
 
 class CadastroUsuarioTests(TestCase):
+    def test_pagina_de_cadastro_exibe_campos_e_link_para_login_sem_botao_entrar(self):
+        response = self.client.get(reverse('usuarios:cadastro'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="username"')
+        self.assertContains(response, 'name="password1"')
+        self.assertContains(response, 'name="password2"')
+        self.assertContains(response, 'Já tenho uma conta')
+        self.assertContains(response, f'href="{reverse("login")}"')
+        self.assertNotContains(response, '>Entrar</a>')
+
     def test_cadastro_basico_cria_usuario_comum_e_redireciona_ao_login(self):
         response = self.client.get(reverse('usuarios:cadastro'))
 

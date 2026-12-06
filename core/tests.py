@@ -191,7 +191,7 @@ class AuthenticationWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['form'].non_field_errors())
         self.assertContains(response, 'value="usuario-inexistente"')
-        self.assertContains(response, f'href="{reverse("login")}"')
+        self.assertContains(response, 'Criar conta')
         self.assertNotContains(response, 'aria-label="Navegação principal"')
 
     def test_logout_por_post_encerra_a_sessao(self):
@@ -203,7 +203,7 @@ class AuthenticationWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.redirect_chain[0][0], reverse('login'))
         self.assertNotIn('_auth_user_id', self.client.session)
-        self.assertContains(response, f'href="{reverse("login")}"')
+        self.assertContains(response, 'Criar conta')
         self.assertNotContains(response, 'aria-label="Navegação principal"')
 
 
