@@ -36,10 +36,85 @@ class TarefaWorkflowTests(TestCase):
             response,
             f'href="{reverse("tarefas:tarefa_detalhe", args=[self.tarefa.pk])}">Ver detalhes</a>',
         )
-        self.assertContains(response, reverse('tarefas:tarefa_editar', args=[self.tarefa.pk]))
-        self.assertContains(response, reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk]))
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_editar", args=[self.tarefa.pk])}?origem=tarefas">Editar tarefa</a>',
+        )
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_excluir", args=[self.tarefa.pk])}?origem=tarefas">Excluir tarefa</a>',
+        )
         self.assertNotContains(response, 'value="em_andamento">Em andamento</button>')
         self.assertNotContains(response, 'value="concluida">Concluída</button>')
+
+    def test_cancelar_edicao_volta_ao_detalhe_do_projeto(self):
+        response = self.client.get(
+            reverse('tarefas:tarefa_editar', args=[self.tarefa.pk])
+        )
+
+        self.assertContains(
+            response,
+            f'href="{reverse("projetos:projeto_detalhe", args=[self.projeto.pk])}">Cancelar</a>',
+        )
+
+    def test_cancelar_edicao_com_origem_tarefas_volta_a_lista(self):
+        response = self.client.get(
+            f"{reverse('tarefas:tarefa_editar', args=[self.tarefa.pk])}?origem=tarefas"
+        )
+
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_lista")}">Cancelar</a>',
+        )
+
+    def test_cancelar_edicao_com_origem_detalhe_volta_ao_detalhe(self):
+        response = self.client.get(
+            f"{reverse('tarefas:tarefa_editar', args=[self.tarefa.pk])}?origem=detalhe"
+        )
+
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_detalhe", args=[self.tarefa.pk])}">Cancelar</a>',
+        )
+
+    def test_cancelar_nova_tarefa_com_projeto_volta_ao_detalhe(self):
+        response = self.client.get(
+            f"{reverse('tarefas:tarefa_nova')}?projeto={self.projeto.pk}"
+        )
+
+        self.assertContains(
+            response,
+            f'href="{reverse("projetos:projeto_detalhe", args=[self.projeto.pk])}">Cancelar</a>',
+        )
+
+    def test_cancelar_nova_tarefa_sem_projeto_volta_a_lista(self):
+        response = self.client.get(reverse('tarefas:tarefa_nova'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_lista")}">Cancelar</a>',
+        )
+
+    def test_cancelar_nova_tarefa_com_post_invalido_volta_ao_detalhe(self):
+        response = self.client.post(
+            f"{reverse('tarefas:tarefa_nova')}?projeto={self.projeto.pk}",
+            {
+                'projeto': self.projeto.pk,
+                'titulo': '',
+                'descricao': '',
+                'responsavel': self.usuario.pk,
+                'prioridade': Tarefa.Prioridade.MEDIA,
+                'status': Tarefa.Status.A_FAZER,
+                'prazo': '',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("projetos:projeto_detalhe", args=[self.projeto.pk])}">Cancelar</a>',
+        )
 
     def test_responsavel_abre_detalhe_e_ve_botoes_de_status(self):
         responsavel = get_user_model().objects.create_user(username='detalhe-responsavel')
@@ -83,6 +158,14 @@ class TarefaWorkflowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, tarefa.titulo)
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_editar", args=[tarefa.pk])}?origem=detalhe">Editar tarefa</a>',
+        )
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_excluir", args=[tarefa.pk])}?origem=detalhe">Excluir tarefa</a>',
+        )
 
     def test_usuario_comum_ve_somente_tarefas_e_projetos_relacionados_na_lista(self):
         usuario = get_user_model().objects.create_user(username='responsavel-comum')
@@ -560,5 +643,27 @@ class TarefaWorkflowTests(TestCase):
         )
         self.assertFalse(Tarefa.objects.filter(pk=self.tarefa.pk).exists())
         self.assertContains(response, 'Tarefa excluída com sucesso!')
+
+    def test_cancelar_exclusao_com_origem_tarefas_volta_a_lista(self):
+        response = self.client.get(
+            f"{reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk])}?origem=tarefas"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_lista")}">Cancelar</a>',
+        )
+
+    def test_cancelar_exclusao_com_origem_detalhe_volta_ao_detalhe(self):
+        response = self.client.get(
+            f"{reverse('tarefas:tarefa_excluir', args=[self.tarefa.pk])}?origem=detalhe"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("tarefas:tarefa_detalhe", args=[self.tarefa.pk])}">Cancelar</a>',
+        )
 
 

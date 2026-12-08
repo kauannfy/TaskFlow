@@ -71,8 +71,8 @@
 
         {% if eh_gestor %}
             <div class="project-detail-actions">
-                <a class="dashboard-button dashboard-button-secondary" href="{% url 'tarefas:tarefa_editar' object.pk %}">Editar tarefa</a>
-                <a class="dashboard-button dashboard-button-danger" href="{% url 'tarefas:tarefa_excluir' object.pk %}">Excluir tarefa</a>
+                <a class="dashboard-button dashboard-button-secondary" href="{% url 'tarefas:tarefa_editar' object.pk %}?origem=detalhe">Editar tarefa</a>
+                <a class="dashboard-button dashboard-button-danger" href="{% url 'tarefas:tarefa_excluir' object.pk %}?origem=detalhe">Excluir tarefa</a>
             </div>
         {% endif %}
     </section>

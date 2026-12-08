@@ -48,7 +48,7 @@
             </div>
 
             <div class="project-form-actions">
-                <a class="dashboard-button dashboard-button-secondary" href="{% url 'tarefas:tarefa_lista' %}">Cancelar</a>
+                <a class="dashboard-button dashboard-button-secondary" href="{% if request.GET.origem == 'tarefas' %}{% url 'tarefas:tarefa_lista' %}{% elif request.GET.origem == 'detalhe' and form.instance.pk %}{% url 'tarefas:tarefa_detalhe' form.instance.pk %}{% elif form.instance.pk %}{% url 'projetos:projeto_detalhe' form.instance.projeto_id %}{% elif projeto_origem %}{% url 'projetos:projeto_detalhe' projeto_origem %}{% else %}{% url 'tarefas:tarefa_lista' %}{% endif %}">Cancelar</a>
                 <button class="dashboard-button dashboard-button-primary" type="submit"{% if not form.fields.projeto.queryset %} disabled{% endif %}>Salvar tarefa</button>
             </div>
         </form>

@@ -109,8 +109,8 @@
                         <div class="task-card-actions">
                             <a class="dashboard-button dashboard-button-primary" href="{% url 'tarefas:tarefa_detalhe' tarefa.pk %}">Ver detalhes</a>
                             {% if eh_gestor %}
-                                <a class="dashboard-text-link" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}">Editar tarefa</a>
-                                <a class="dashboard-text-link dashboard-danger-link" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}">Excluir tarefa</a>
+                                <a class="dashboard-button dashboard-button-secondary" href="{% url 'tarefas:tarefa_editar' tarefa.pk %}?origem=tarefas">Editar tarefa</a>
+                                <a class="dashboard-button dashboard-button-danger" href="{% url 'tarefas:tarefa_excluir' tarefa.pk %}?origem=tarefas">Excluir tarefa</a>
                             {% endif %}
                         </div>
                     </div>

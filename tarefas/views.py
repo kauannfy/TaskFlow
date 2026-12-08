@@ -30,7 +30,7 @@ def tarefa_lista_view(request):
 
     if busca:
         tarefas = tarefas.filter(titulo__icontains=busca)
-    if projeto.isdigit():
+    if projeto:
         tarefas = tarefas.filter(projeto_id=projeto)
     if status:
         tarefas = tarefas.filter(status=status)
@@ -104,8 +104,8 @@ def tarefa_status_view(request, pk):
 @login_required
 @user_passes_test(usuario_gestor)
 def tarefa_nova_view(request):
-    initial = {}
     projeto = request.GET.get('projeto')
+    initial = {}
     if projeto:
         initial['projeto'] = projeto
 
@@ -118,7 +118,11 @@ def tarefa_nova_view(request):
     else:
         form = forms.TarefaForm(initial=initial)
 
-    return render(request, 'tarefas/tarefa_form.html', {'form': form})
+    return render(
+        request,
+        'tarefas/tarefa_form.html',
+        {'form': form, 'projeto_origem': projeto},
+    )
 
 
 @login_required
